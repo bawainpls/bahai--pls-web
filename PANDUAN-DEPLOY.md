@@ -1,0 +1,49 @@
+# Panduan pasang bawain_pls (Supabase + GitHub + Vercel + Google Drive)
+
+Urutan: A. Supabase  B. Google Drive  C. GitHub  D. Vercel  E. Domain  F. Uji.
+Kunci rahasia hanya boleh ditempel di Vercel. Jangan kirim ke chat, jangan taruh di GitHub.
+
+## A. Supabase (SQL Editor)
+1. Pastikan `01-schema.sql` dan `02-security.sql` sudah pernah dijalankan (kamu sudah).
+2. Jalankan `supabase/04-migrasi.sql` (New query, tempel semua, Run). Hasil akhir harus satu baris: hasil = OK, kolom_shipments_3 = 3, kebijakan_35 = 35.
+3. Pastikan akun Admin China sudah dibuat (Authentication, Users, Add user, centang Auto Confirm) lalu jalankan `03-setup-akun.sql` dengan emailnya.
+4. Authentication, Sign In / Providers: matikan "Allow new users to sign up".
+5. Project Settings, API Keys: catat Project URL, publishable key, dan secret key.
+
+## B. Google Drive (foto review)
+1. console.cloud.google.com, buat project baru (mis. bawain-pls).
+2. APIs and Services, Library, cari "Google Drive API", Enable.
+3. IAM and Admin, Service Accounts, Create. Nama bebas. Selesai tanpa peran tambahan.
+4. Buka service account itu, tab Keys, Add key, Create new key, JSON. File JSON terunduh. Itu rahasia.
+5. Di file JSON ada `client_email`. Buka folder Drive foto review, Share, tambahkan email itu sebagai Editor.
+6. Folder tetap private. Foto tampil lewat server aplikasi.
+
+## C. GitHub
+1. github.com, New repository, nama `bawain-pls`, Private.
+2. Unggah seluruh isi folder proyek ini (kecuali node_modules dan .next; sudah dikecualikan oleh .gitignore). Cara mudah: Add file, Upload files, seret semua file dan folder.
+
+## D. Vercel
+1. vercel.com, Add New, Project, pilih repo `bawain-pls`, Framework: Next.js (terdeteksi otomatis).
+2. Environment Variables, isi lima nama ini:
+   - NEXT_PUBLIC_SUPABASE_URL = Project URL
+   - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = publishable key
+   - SUPABASE_SECRET_KEY = secret key (rahasia)
+   - GOOGLE_SERVICE_ACCOUNT_JSON = isi seluruh file JSON dari langkah B4 (rahasia)
+   - DRIVE_FOLDER_ID = 1urgO2PokJBRvc4ao29TFSoh2NPYTrqs5
+3. Deploy. Vercel memberi alamat `xxx.vercel.app`.
+4. Supabase, Authentication, URL Configuration: isi Site URL dengan alamat Vercel (lalu domain nanti).
+
+## E. Domain .com
+Beli di registrar (mis. Niagahoster, Namecheap, Cloudflare). Vercel, Settings, Domains, Add, ikuti DNS yang ditampilkan. Setelah aktif, ganti Site URL di Supabase.
+
+## F. Uji sebelum dipakai
+1. Buka `/login`, masuk sebagai pemilik. Buat satu customer dan satu order percobaan.
+2. Masuk sebagai Admin China di browser lain: tidak boleh melihat pembayaran, keuangan, pengaturan.
+3. Buka Customer, Detail, Buat link, lalu Kirim WA. Buka link itu di HP: semua pesanan customer muncul. Pada order percobaan, jadikan pengiriman "Terkirim", buka pesanannya dari link itu, kirim review dengan foto. Foto harus muncul di folder Drive dan di halaman Review customer.
+4. Hapus data percobaan.
+
+## Menambah pengguna baru
+Supabase, Authentication, Users, Add user (Auto Confirm). Lalu di aplikasi menu User dan akses: aktifkan dan atur perannya.
+
+## Mengubah aplikasi nanti
+Kode sumber tampilan ada di `src/prototype.html`. Setelah mengubahnya jalankan `npm run build:client` (butuh Python 3), commit ke GitHub, Vercel otomatis memasang ulang.
