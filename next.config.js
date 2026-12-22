@@ -10,6 +10,7 @@ module.exports = {
     return [
       { source: '/app', destination: '/app.html' },
       { source: '/lacak/:token', destination: '/app.html' },
+      { source: '/testimoni', destination: '/app.html' },
       { source: '/login', destination: '/login.html' },
     ];
   },

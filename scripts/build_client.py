@@ -25,7 +25,8 @@ rx(r"^function saveDB\(\)\{.*$","function saveDB(){try{if(db&&!PUB)localStorage.
 rx(r"^function ensureToken\(o\)\{.*$","function ensureToken(o){if(!o.token){o.token=genToken();saveDB();}return o.token;}")
 rep("const trackUrl=o=>location.href.split('#')[0]+'#lacak-'+ensureToken(o);","const trackUrl=o=>location.origin+'/lacak/'+ensureToken(o);")
 rep("const okPhoto=s=>/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/.test(s||'');","const okPhoto=s=>/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/.test(s||'')||/^\\/api\\/photo\\/[0-9a-f-]{36}(\\?t=[0-9a-f]{32})?$/.test(s||'');")
-rep("const h=location.hash.replace('#',''),isT=h.indexOf('lacak-')===0;","const h=PUB?('lacak-'+PUBM[1]):location.hash.replace('#',''),isT=h.indexOf('lacak-')===0;")
+rep("const h=location.hash.replace('#',''),isT=h.indexOf('lacak-')===0;","const h=PUBT?'testimoni':PUB?('lacak-'+PUBM[1]):location.hash.replace('#',''),isT=h.indexOf('lacak-')===0;")
+rep("const testiUrl=()=>location.href.split('#')[0]+'#testimoni';","const testiUrl=()=>location.origin+'/testimoni';")
 
 # --- foto review: unduh dari server
 rep("""    const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
@@ -84,7 +85,8 @@ rep("try{const t=await apiJson('/api/track/'+ui.token);if(t.r.ok&&t.j.track)db=n
 between("/* ---------- cloud sync (capability db) ---------- */","/* ---------- init ---------- */","""/* ---------- koneksi ke server ---------- */
 const BM=window.BMap;
 const PUBM=/^\\/lacak\\/([0-9a-f]{32})\\/?$/.exec(location.pathname);
-const PUB=!!PUBM;
+const PUBT=/^\\/testimoni\\/?$/.test(location.pathname);
+const PUB=!!PUBM||PUBT;
 const genToken=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('');};
 const SYNC={last:null,busy:false,dirty:false,timer:null,status:'sync',fails:0};
 function cloudMark(){const el=document.getElementById('cloudState');if(!el)return;const T={ok:'Tersimpan di server',sync:'Menyimpan...',err:'Gagal menyimpan, dicoba lagi'};el.textContent=T[SYNC.status]||T.ok;el.dataset.s=SYNC.status;}
@@ -146,7 +148,12 @@ between("/* ---------- init ---------- */","\n})();\n","""/* ---------- init ---
 (async function boot(){
   const bootEl=document.getElementById('boot');
   try{
-    if(PUB){
+    if(PUBT){
+      document.title='Testimoni customer · bawain_pls';
+      let d=null;
+      try{const x=await apiJson('/api/testimoni');if(x.r.ok&&x.j.reviews)d=BM.fromTestimoni(x.j);}catch(e){}
+      db=norm(d||Object.assign(BM.fromRows({}),{pub:true}));
+    }else if(PUB){
       document.title='Pelacakan pesanan · bawain_pls';
       let d=null;
       try{const x=await apiJson('/api/track/'+PUBM[1]);if(x.r.ok&&x.j.track)d=BM.fromTracking(x.j.track,PUBM[1]);}catch(e){}

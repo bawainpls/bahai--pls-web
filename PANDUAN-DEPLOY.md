@@ -6,6 +6,7 @@ Kunci rahasia hanya boleh ditempel di Vercel. Jangan kirim ke chat, jangan taruh
 ## A. Supabase (SQL Editor)
 1. Pastikan `01-schema.sql` dan `02-security.sql` sudah pernah dijalankan (kamu sudah).
 2. Jalankan `supabase/04-migrasi.sql` (New query, tempel semua, Run). Hasil akhir harus satu baris: hasil = OK, kolom_shipments_3 = 3, kebijakan_35 = 35.
+3. Jalankan `supabase/05-berat-testimoni.sql` (New query, tempel semua, Run). Hasil akhir harus satu baris: hasil = OK, kolom_orders_3 = 3, status_pending_1 = 1.
 3. Pastikan akun Admin China sudah dibuat (Authentication, Users, Add user, centang Auto Confirm) lalu jalankan `03-setup-akun.sql` dengan emailnya.
 4. Authentication, Sign In / Providers: matikan "Allow new users to sign up".
 5. Project Settings, API Keys: catat Project URL, publishable key, dan secret key.
@@ -47,3 +48,16 @@ Supabase, Authentication, Users, Add user (Auto Confirm). Lalu di aplikasi menu 
 
 ## Mengubah aplikasi nanti
 Kode sumber tampilan ada di `src/prototype.html`. Setelah mengubahnya jalankan `npm run build:client` (butuh Python 3), commit ke GitHub, Vercel otomatis memasang ulang.
+
+
+## Pembaruan: berat per invoice dan halaman testimoni
+Untuk memasang versi ini di aplikasi yang sudah berjalan:
+1. Supabase: jalankan `supabase/05-berat-testimoni.sql` (hasil: OK, 3, 1). Data lama aman dan order lama tetap dihitung seperti sebelumnya.
+2. GitHub: buka repositori, Add file, Upload files, seret semua isi folder proyek yang baru (termasuk subfolder), lalu Commit changes. File dengan nama sama otomatis diganti.
+3. Vercel memasang versi baru sendiri dalam 1 sampai 3 menit. Tidak ada variabel baru.
+4. Cek: buat order baru (invoice awal tampil "Menunggu penimbangan"), isi berat di detail order, lalu buka `/testimoni`.
+
+Cara kerja:
+- Order baru tidak punya berat per barang. Berat satu invoice diisi di detail order (kotak Penimbangan di Indonesia) setelah barang sampai di Indonesia dan sebelum packing. Biaya berat dan volume masuk invoice akhir bersama ongkir kurir dan packing.
+- Paket tidak bisa dibuat sebelum order-nya ditimbang. Daftar yang menunggu muncul di halaman Packing.
+- Review baru berstatus Menunggu persetujuan. Setelah kamu Setujui di menu Review customer, review tampil di `/testimoni` dengan nama disamarkan, foto, teks, dan bintang.

@@ -28,6 +28,16 @@ export async function GET(req, { params }) {
       }
     }
   }
+  if (!fileId) {
+    // foto review yang sudah disetujui admin boleh dilihat publik (halaman testimoni)
+    if (!hit('ph:' + ipOf(req), 300, 60 * 1000)) return new NextResponse('Too many', { status: 429 });
+    const a = adminClient();
+    const { data: ph } = await a.from('review_photos').select('drive_file_id,review_id').eq('id', id).maybeSingle();
+    if (ph) {
+      const { data: rv } = await a.from('reviews').select('status').eq('id', ph.review_id).maybeSingle();
+      if (rv && rv.status === 'shown') fileId = ph.drive_file_id;
+    }
+  }
   if (!fileId) return nf();
   try {
     const r = await downloadFile(fileId);
