@@ -61,3 +61,12 @@ Cara kerja:
 - Order baru tidak punya berat per barang. Berat satu invoice diisi di detail order (kotak Penimbangan di Indonesia) setelah barang sampai di Indonesia dan sebelum packing. Biaya berat dan volume masuk invoice akhir bersama ongkir kurir dan packing.
 - Paket tidak bisa dibuat sebelum order-nya ditimbang. Daftar yang menunggu muncul di halaman Packing.
 - Review baru berstatus Menunggu persetujuan. Setelah kamu Setujui di menu Review customer, review tampil di `/testimoni` dengan nama disamarkan, foto, teks, dan bintang.
+
+
+## Pembaruan: kurs dan tarif otomatis, aturan 700 gr, volume per liter
+Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
+1. Supabase: jalankan `supabase/06-tarif-volume.sql` (hasil: OK, 2).
+2. GitHub: unggah isi folder proyek yang baru (Add file, Upload files), Commit changes. Vercel memasang sendiri.
+3. Buka Pengaturan (Super Admin): cek kurs, fee, tarif berat per 1 kg dan per 100 gr, serta tarif volume per liter (awal Rp 6.000). Nilai ini otomatis dipakai semua order baru, jadi tidak perlu diisi lagi saat membuat order. Ubah kapan saja; order lama tetap memakai nilai saat dibuat.
+4. Aturan berat: sisa di bawah 1 kg dihitung per 100 gr sampai 700 gr. Sisa di atas 700 gr dihitung 1 kg penuh.
+5. Volume: panjang x lebar x tinggi (cm) dibagi 1.000 menjadi liter, dikali tarif per liter. Contoh 15 x 15 x 15 cm = 3,375 liter x Rp 6.000 = Rp 20.250.

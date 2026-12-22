@@ -44,7 +44,7 @@
 
     const st = (A('settings')[0]) || {};
     db.settings = { rate: N0(st.rate) || 2300, feePct: N0(st.fee_pct), rateKg: N0(st.rate_kg), rate100: N0(st.rate_100),
-      volDiv: N0(st.vol_div) || 6000, volRateKg: N0(st.vol_rate_kg), volRate100: N0(st.vol_rate_100),
+      volDiv: N0(st.vol_div) || 6000, volRateKg: N0(st.vol_rate_kg), volRate100: N0(st.vol_rate_100), volRateL: N0(st.vol_rate_l) || 6000,
       packOpts: Array.isArray(st.pack_opts) ? st.pack_opts : J(st.pack_opts), pay: S(st.pay_info) };
 
     A('profiles').forEach(p => db.users.push({ id: p.id, name: S(p.name), email: S(p.email), phone: S(p.phone), role: p.role, active: B(p.active) }));
@@ -74,7 +74,7 @@
       custOf[o.id] = o.customer_id;
       db.orders.push({ id: o.id, customerId: o.customer_id, date: D(o.date), platform: S(o.platform), rate: N0(o.rate), feePct: N0(o.fee_pct), extra: N0(o.extra),
         note: S(o.note), cancelled: B(o.cancelled), items: itemsBy[o.id] || [], history: histBy[o.id] || [], type: o.type,
-        rateKg: N0(o.rate_kg), rate100: N0(o.rate_100), volDiv: N0(o.vol_div) || 6000, volRateKg: N0(o.vol_rate_kg), volRate100: N0(o.vol_rate_100),
+        rateKg: N0(o.rate_kg), rate100: N0(o.rate_100), volDiv: N0(o.vol_div) || 6000, volRateKg: N0(o.vol_rate_kg), volRate100: N0(o.vol_rate_100), volRateL: N0(o.vol_rate_l),
         cap: B(o.cap), billGoods: B(o.bill_goods), token: o.track_token || '',
         wmode: o.weigh_mode === 'order' ? 'order' : 'item', weighG: o.weigh_g == null ? null : N0(o.weigh_g), weighAt: o.weigh_at ? S(o.weigh_at) : null });
     });
@@ -125,7 +125,7 @@
       settings: [{ rate: o.rate }],
       customers: [{ id: o.customer_id, name: (T.customer && T.customer.name) || '', created_at: o.date }],
       orders: [{ id: o.id, customer_id: o.customer_id, date: o.date, platform: o.platform, rate: o.rate, fee_pct: o.fee_pct, extra: o.extra, cancelled: o.cancelled,
-        type: o.type, rate_kg: o.rate_kg, rate_100: o.rate_100, vol_div: o.vol_div, vol_rate_kg: o.vol_rate_kg, vol_rate_100: o.vol_rate_100, cap: o.cap, bill_goods: o.bill_goods, track_token: token,
+        type: o.type, rate_kg: o.rate_kg, rate_100: o.rate_100, vol_div: o.vol_div, vol_rate_kg: o.vol_rate_kg, vol_rate_100: o.vol_rate_100, vol_rate_l: o.vol_rate_l, cap: o.cap, bill_goods: o.bill_goods, track_token: token,
         weigh_mode: o.weigh_mode, weigh_g: o.weigh_g, weigh_at: o.weigh_at }],
       order_items: (T.items || []).map((i, n) => Object.assign({ order_id: o.id, pos: n }, i)),
       payments: (T.payments || []).map(p => Object.assign({ order_id: o.id }, p)),
@@ -188,7 +188,7 @@
     const P = (t, r) => R[t].push(r);
     const s = db.settings || {};
     P('settings', { id: 1, rate: N0(s.rate), fee_pct: N0(s.feePct), rate_kg: N0(s.rateKg), rate_100: N0(s.rate100), vol_div: N0(s.volDiv) || 6000,
-      vol_rate_kg: N0(s.volRateKg), vol_rate_100: N0(s.volRate100), pack_opts: s.packOpts || [], pay_info: S(s.pay) });
+      vol_rate_kg: N0(s.volRateKg), vol_rate_100: N0(s.volRate100), vol_rate_l: N0(s.volRateL), pack_opts: s.packOpts || [], pay_info: S(s.pay) });
     (db.users || []).forEach(u => P('profiles', { id: u.id, name: S(u.name), phone: S(u.phone), role: u.role, active: !!u.active }));
     Object.keys(db.perms || {}).forEach(role => Object.keys(db.perms[role]).forEach(m => P('role_perms', { role, module: m, level: N0(db.perms[role][m]) })));
     (db.customers || []).forEach(c => { if (c.stub) return;
@@ -200,7 +200,7 @@
       const row = { id: o.id, customer_id: o.customerId, type: tt ? 'titip' : 'beli', platform: S(o.platform), date: D(o.date), rate: N0(o.rate), fee_pct: N0(o.feePct),
         rate_kg: (tt || o.wmode === 'order') ? N0(o.rateKg) : null, rate_100: (tt || o.wmode === 'order') ? N0(o.rate100) : null,
         weigh_mode: o.wmode === 'order' ? 'order' : 'item', weigh_g: (+o.weighG > 0) ? Math.round(+o.weighG) : null, weigh_at: (+o.weighG > 0 && o.weighAt) ? o.weighAt : null, vol_div: N0(o.volDiv) || 6000,
-        vol_rate_kg: N0(o.volRateKg), vol_rate_100: N0(o.volRate100), bill_goods: o.billGoods === true, cap: o.cap !== false, extra: N0(o.extra), note: S(o.note), cancelled: !!o.cancelled };
+        vol_rate_kg: N0(o.volRateKg), vol_rate_100: N0(o.volRate100), vol_rate_l: N0(o.volRateL), bill_goods: o.billGoods === true, cap: o.cap !== false, extra: N0(o.extra), note: S(o.note), cancelled: !!o.cancelled };
       if (o.token) row.track_token = o.token;
       P('orders', row);
       (o.items || []).forEach((i, n) => P('order_items', { id: i.id, order_id: o.id, name: S(i.name), variant: S(i.variant), link: S(i.link), ref: S(i.ref),
