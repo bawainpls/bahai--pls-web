@@ -70,3 +70,10 @@ Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
 3. Buka Pengaturan (Super Admin): cek kurs, fee, tarif berat per 1 kg dan per 100 gr, serta tarif volume per liter (awal Rp 6.000). Nilai ini otomatis dipakai semua order baru, jadi tidak perlu diisi lagi saat membuat order. Ubah kapan saja; order lama tetap memakai nilai saat dibuat.
 4. Aturan berat: sisa di bawah 1 kg dihitung per 100 gr sampai 700 gr. Sisa di atas 700 gr dihitung 1 kg penuh.
 5. Volume: panjang x lebar x tinggi (cm) dibagi 1.000 menjadi liter, dikali tarif per liter. Contoh 15 x 15 x 15 cm = 3,375 liter x Rp 6.000 = Rp 20.250.
+
+## Pembaruan: logo bawain_pls dan foto profil
+Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
+1. Supabase: jalankan `supabase/07-foto-profil.sql` (hasil: OK, 1).
+2. GitHub: unggah isi folder proyek yang baru (termasuk file logo di folder `public`), Commit changes.
+3. Logo baru tampil di halaman login, menu samping, invoice, halaman customer, `/testimoni`, dan ikon tab browser. Setelah pembaruan, muat ulang halaman dengan Ctrl+Shift+R (ikon tab kadang butuh beberapa saat).
+4. Foto profil: klik lingkaran di pojok atas, lalu Ganti foto. Setiap pengguna mengganti foto miliknya sendiri. Foto dipotong persegi dan dikecilkan otomatis.
