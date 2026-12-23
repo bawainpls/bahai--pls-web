@@ -77,3 +77,10 @@ Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
 2. GitHub: unggah isi folder proyek yang baru (termasuk file logo di folder `public`), Commit changes.
 3. Logo baru tampil di halaman login, menu samping, invoice, halaman customer, `/testimoni`, dan ikon tab browser. Setelah pembaruan, muat ulang halaman dengan Ctrl+Shift+R (ikon tab kadang butuh beberapa saat).
 4. Foto profil: klik lingkaran di pojok atas, lalu Ganti foto. Setiap pengguna mengganti foto miliknya sendiri. Foto dipotong persegi dan dikecilkan otomatis.
+
+## Pembaruan: hapus order dan customer permanen
+Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
+1. Supabase: jalankan `supabase/08-hapus-data.sql` (hasil: OK, cascade_fk_6plus 6 atau lebih, trigger_1 = 1).
+2. GitHub: unggah isi folder proyek yang baru, Commit changes.
+3. Hanya Super Admin yang melihat tombol Hapus permanen (di detail order dan detail customer). Admin lain tidak bisa, dan database ikut menolak.
+4. Menghapus order ikut menghapus barang, pembayaran, riwayat, review, dan paket yang hanya berisi order itu. Menghapus customer ikut menghapus semua order miliknya. Foto review di Google Drive ikut dihapus otomatis.
