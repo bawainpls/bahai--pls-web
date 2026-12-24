@@ -437,7 +437,7 @@ function itemRowBeli(it,i){
   '<label class="field f-link" for="'+p+'link">Link produk (opsional)<input id="'+p+'link" data-item="link" data-i="'+i+'" type="url" inputmode="url" value="'+esc(it.link)+'" placeholder="https://item.taobao.com/..."></label>'+
   '<label class="field f-qty" for="'+p+'qty">Qty<input id="'+p+'qty" data-item="qty" data-i="'+i+'" type="number" min="1" step="1" inputmode="numeric" value="'+esc(it.qty)+'"></label>'+
   '<label class="field f-rmb" for="'+p+'cur">Mata uang harga<select id="'+p+'cur" data-item="cur" data-i="'+i+'"><option value="CNY"'+(it.cur==='IDR'?'':' selected')+'>¥ Yuan</option><option value="IDR"'+(it.cur==='IDR'?' selected':'')+'>Rp Rupiah</option></select></label>'+'<label class="field f-rmb" for="'+p+'rmb">Harga ('+(it.cur==='IDR'?'Rp':'¥')+')<input id="'+p+'rmb" data-item="rmb" data-i="'+i+'" type="text" inputmode="decimal" autocomplete="off" value="'+esc(it.rmb)+'"></label>'+
-  '<div class="f-sum"><span class="sub">Harga/pcs (Rp)</span><strong class="num" data-rp="'+i+'">'+fmtRp(num(it.rmb)*num(draft.rate))+'</strong></div><div class="f-sub"><span class="sub">Subtotal</span><strong class="num" data-sub="'+i+'">'+lineTxt(it,draft.rate)+'</strong></div>'+volUI(it,i,p)+'</div></div>';
+  '<div class="f-sum"><span class="sub">Harga/pcs (Rp)</span><strong class="num" data-rp="'+i+'">'+fmtRp(unitRp(it,draft.rate))+'</strong></div><div class="f-sub"><span class="sub">Subtotal</span><strong class="num" data-sub="'+i+'">'+lineTxt(it,draft.rate)+'</strong></div>'+volUI(it,i,p)+'</div></div>';
 }
 function sumHtml(){
   const T=draftTotals(),dp=draft.id?0:Math.round(num(draft.dp)),o=draftOrder(),tt=draft.type==='titip';
