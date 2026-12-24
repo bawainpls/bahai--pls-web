@@ -84,3 +84,9 @@ Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
 2. GitHub: unggah isi folder proyek yang baru, Commit changes.
 3. Hanya Super Admin yang melihat tombol Hapus permanen (di detail order dan detail customer). Admin lain tidak bisa, dan database ikut menolak.
 4. Menghapus order ikut menghapus barang, pembayaran, riwayat, review, dan paket yang hanya berisi order itu. Menghapus customer ikut menghapus semua order miliknya. Foto review di Google Drive ikut dihapus otomatis.
+
+## Pembaruan: harga barang bisa dalam Rupiah
+Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
+1. Supabase: jalankan `supabase/09-harga-rupiah.sql` (hasil: OK, kolom_price_cur_1 = 1).
+2. GitHub: unggah isi folder proyek yang baru, Commit changes.
+3. Di form order, setiap barang punya pilihan Mata uang harga (Yuan atau Rupiah). Barang berharga Rupiah tidak dikali kurs.
