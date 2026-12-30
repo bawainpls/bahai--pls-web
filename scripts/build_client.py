@@ -25,7 +25,7 @@ rx(r"^function saveDB\(\)\{.*$","function saveDB(){try{if(db&&!PUB)localStorage.
 rx(r"^function ensureToken\(o\)\{.*$","function ensureToken(o){if(!o.token){o.token=genToken();saveDB();}return o.token;}")
 rep("const trackUrl=o=>location.href.split('#')[0]+'#lacak-'+ensureToken(o);","const trackUrl=o=>location.origin+'/lacak/'+ensureToken(o);")
 rep("const okPhoto=s=>/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/.test(s||'');","const okPhoto=s=>/^data:image\\/jpeg;base64,[A-Za-z0-9+\\/=]+$/.test(s||'')||/^\\/api\\/photo\\/[0-9a-f-]{36}(\\?t=[0-9a-f]{32})?$/.test(s||'');")
-rep("const h=location.hash.replace('#',''),isT=h.indexOf('lacak-')===0;","const h=PUBT?'testimoni':PUB?('lacak-'+PUBM[1]):location.hash.replace('#',''),isT=h.indexOf('lacak-')===0;")
+rep("const h=location.hash.replace('#',''),isT=h.indexOf('lacak-')===0;","const h=PUBT?'testimoni':PUBK?'katalog':PUB?('lacak-'+PUBM[1]):location.hash.replace('#',''),isT=h.indexOf('lacak-')===0;")
 rep("const testiUrl=()=>location.href.split('#')[0]+'#testimoni';","const testiUrl=()=>location.origin+'/testimoni';")
 
 # --- foto review: unduh dari server
@@ -81,12 +81,35 @@ rep("""Status pembayaran</h2>'+stack([{l:'Lunas',n:pay.paid,c:'#9BBFA6'},{l:'Seb
 rx(r"^const custTrackUrl=.*$","const custTrackUrl=c=>location.origin+'/lacak/'+c.token;")
 js=re.sub(r'<div class="err" style="background:var\(--warn-bg\);color:var\(--warn\)">Di prototipe, link ini[^<]*</div>','',js)
 rep("try{const t=await apiJson('/api/track/'+ui.token);if(t.r.ok&&t.j.track)db=norm(BM.fromTracking(t.j.track,ui.token));}catch(e){}","try{const d2=await loadPub(PUBM[1]);if(d2)db=norm(d2);}catch(e){}")
+rep("function catPush(a){}\n","")
+rep("const catUrl=()=>location.origin+location.pathname.replace(/[^\\/]*$/,'')+'#katalog';","const catUrl=()=>location.origin+'/katalog';")
+between("function catSubmit(p){","function modalCatSend(m){","""async function catSubmit(p){
+  try{const x=await apiJson('/api/katalog-pesan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:p.name,wa:p.wa,address:p.address,note:p.note,items:p.items})});
+    if(!x.r.ok)return{ok:false,error:x.j.error||'Pesanan belum terkirim. Coba lagi.'};return{ok:true};}
+  catch(e){return{ok:false,error:'Koneksi bermasalah. Coba lagi.'};}
+}
+""")
 # --- sinkronisasi ke server (mengganti cloud sync prototipe)
 between("/* ---------- cloud sync (capability db) ---------- */","/* ---------- init ---------- */","""/* ---------- koneksi ke server ---------- */
 const BM=window.BMap;
 const PUBM=/^\\/lacak\\/([0-9a-f]{32})\\/?$/.exec(location.pathname);
 const PUBT=/^\\/testimoni\\/?$/.test(location.pathname);
-const PUB=!!PUBM||PUBT;
+const PUBK=/^\\/katalog\\/?$/.test(location.pathname);
+const PUB=!!PUBM||PUBT||PUBK;
+let CATQ=Promise.resolve();
+async function reloadCatalog(){try{const x=await apiJson('/api/katalog-admin');if(x.r.ok&&x.j.catalog){db.catalog=x.j.catalog;if(x.j.requests)db.catReq=x.j.requests;if(ui.page==='catalog')renderView();}}catch(e){}}
+function catPush(a){
+  if(PUB)return;
+  const it=a.item,body={a:a.a};
+  if(a.a==='item-save'){body.item={id:it.id,folderId:it.folderId||'',name:it.name,variant:it.variant||'',desc:it.desc||'',price:it.price,stock:!!it.stock,active:!!it.active,link:it.link||''};if(a.photo)body.photo=a.photo;if(a.photoDel)body.photoDel=true;}
+  else if(a.a==='folder-save'){body.folder=a.folder;body.pos=a.pos;}
+  else if(a.a==='req-status'){body.id=a.id;body.status=a.status;body.orderId=a.orderId||'';}
+  else body.id=a.id;
+  CATQ=CATQ.then(()=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).then(x=>{
+    if(!x.r.ok){toast('Katalog belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+    if(a.a==='item-save'&&a.photo&&it){it.photo='';it.pv=x.j.pv||Date.now();if(ui.page==='catalog')refreshList();}
+  }).catch(()=>{toast('Koneksi bermasalah. Katalog belum tersimpan.');});
+}
 const genToken=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('');};
 const SYNC={last:null,busy:false,dirty:false,timer:null,status:'sync',fails:0};
 function cloudMark(){const el=document.getElementById('cloudState');if(!el)return;const T={ok:'Tersimpan di server',sync:'Menyimpan...',err:'Gagal menyimpan, dicoba lagi'};el.textContent=T[SYNC.status]||T.ok;el.dataset.s=SYNC.status;}
@@ -102,6 +125,8 @@ async function loadState(){
   const x=await apiJson('/api/state');
   if(!x.r.ok){const e=new Error(x.j.error||'Gagal memuat data');e.status=x.r.status;throw e;}
   const d=norm(BM.fromRows(x.j.rows));
+  d.catalog={folders:[],items:[]};d.catReq=[];
+  try{const c=await apiJson('/api/katalog-admin');if(c.r.ok&&c.j.catalog){d.catalog=c.j.catalog;d.catReq=c.j.requests||[];}}catch(e){}
   try{d.seen=localStorage.getItem('bp-seen')||'';}catch(e){d.seen='';}
   return d;
 }
@@ -135,6 +160,7 @@ async function autoRefresh(){
   try{
     const d=await loadState();
     if(SYNC.busy||SYNC.dirty||ui.modal)return;
+    if(JSON.stringify(d.catReq)!==JSON.stringify(db.catReq)){db.catReq=d.catReq;navBadge();if(ui.page==='catalog')renderView();}
     const rows=BM.toRows(d);
     if(JSON.stringify(rows)===JSON.stringify(SYNC.last))return;
     db=d;SYNC.last=rows;buildShell();cloudMark();renderView();
@@ -148,7 +174,12 @@ between("/* ---------- init ---------- */","\n})();\n","""/* ---------- init ---
 (async function boot(){
   const bootEl=document.getElementById('boot');
   try{
-    if(PUBT){
+    if(PUBK){
+      document.title='Katalog barang · bawain_pls';
+      let d=null;
+      try{const x=await apiJson('/api/katalog');if(x.r.ok&&x.j.catalog){d=Object.assign(BM.fromRows({}),{pub:true,catalog:x.j.catalog});d.settings=Object.assign({},d.settings,{waOrder:x.j.wa||''});}}catch(e){}
+      db=norm(d||Object.assign(BM.fromRows({}),{pub:true,catalog:{folders:[],items:[]}}));
+    }else if(PUBT){
       document.title='Testimoni customer · bawain_pls';
       let d=null;
       try{const x=await apiJson('/api/testimoni');if(x.r.ok&&x.j.reviews)d=BM.fromTestimoni(x.j);}catch(e){}

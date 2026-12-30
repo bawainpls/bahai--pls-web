@@ -45,7 +45,7 @@
     const st = (A('settings')[0]) || {};
     db.settings = { rate: N0(st.rate) || 2300, feePct: N0(st.fee_pct), rateKg: N0(st.rate_kg), rate100: N0(st.rate_100),
       volDiv: N0(st.vol_div) || 6000, volRateKg: N0(st.vol_rate_kg), volRate100: N0(st.vol_rate_100), volRateL: N0(st.vol_rate_l) || 6000,
-      packOpts: Array.isArray(st.pack_opts) ? st.pack_opts : J(st.pack_opts), pay: S(st.pay_info) };
+      packOpts: Array.isArray(st.pack_opts) ? st.pack_opts : J(st.pack_opts), pay: S(st.pay_info), waOrder: S(st.wa_order) };
 
     A('profiles').forEach(p => db.users.push({ id: p.id, name: S(p.name), email: S(p.email), phone: S(p.phone), photo: S(p.photo), role: p.role, active: B(p.active) }));
     if (me && !db.users.some(u => u.id === me.id)) db.users.push({ id: me.id, name: S(me.name), email: S(me.email), phone: S(me.phone), photo: S(me.photo), role: me.role, active: B(me.active) });
@@ -76,7 +76,7 @@
         note: S(o.note), cancelled: B(o.cancelled), items: itemsBy[o.id] || [], history: histBy[o.id] || [], type: o.type,
         rateKg: N0(o.rate_kg), rate100: N0(o.rate_100), volDiv: N0(o.vol_div) || 6000, volRateKg: N0(o.vol_rate_kg), volRate100: N0(o.vol_rate_100), volRateL: N0(o.vol_rate_l),
         cap: B(o.cap), billGoods: B(o.bill_goods), token: o.track_token || '',
-        wmode: o.weigh_mode === 'order' ? 'order' : 'item', weighG: o.weigh_g == null ? null : N0(o.weigh_g), weighAt: o.weigh_at ? S(o.weigh_at) : null });
+        wmode: (o.weigh_mode === 'order' || o.weigh_mode === 'batch') ? 'order' : 'item', wbatch: o.weigh_mode === 'batch', noWeight: o.weigh_mode === 'none', weighG: o.weigh_g == null ? null : N0(o.weigh_g), weighAt: o.weigh_at ? S(o.weigh_at) : null });
     });
     db.orders.sort((a, b) => (a.id < b.id ? -1 : 1));
 
@@ -85,7 +85,7 @@
     db.payments.sort((a, b) => (a.id < b.id ? -1 : 1));
 
     const pi = {}, pf = {}, sh = {};
-    A('package_items').forEach(x => (pi[x.package_id] = pi[x.package_id] || []).push({ orderId: x.order_id, itemId: x.item_id, qty: N0(x.qty) }));
+    A('package_items').forEach(x => (pi[x.package_id] = pi[x.package_id] || []).push({ orderId: x.order_id, itemId: x.item_id, qty: N0(x.qty), g: N0(x.grams) }));
     A('package_fees').slice().sort((a, b) => N0(a.id) - N0(b.id)).forEach(f => (pf[f.package_id] = pf[f.package_id] || []).push({ id: f.fid || ('f' + f.id), orderId: f.order_id, label: S(f.label), amount: N0(f.amount) }));
     A('shipments').forEach(s => { sh[s.package_id] = s; });
     A('packages').forEach(k => {
@@ -133,7 +133,7 @@
     };
     (T.packages || []).forEach(k => {
       rows.packages.push({ id: k.id, customer_id: o.customer_id, grams: k.grams, status: k.status, history: [] });
-      (k.items || []).forEach(x => rows.package_items.push({ package_id: k.id, order_id: x.order_id, item_id: x.item_id, qty: x.qty }));
+      (k.items || []).forEach(x => rows.package_items.push({ package_id: k.id, order_id: x.order_id, item_id: x.item_id, qty: x.qty, grams: x.g }));
       (k.fees || []).forEach(f => rows.package_fees.push({ package_id: k.id, order_id: f.order_id, label: f.label, amount: f.amount, fid: f.id }));
       if (k.ship) rows.shipments.push({ package_id: k.id, cost: 0, notes: '', history: [], status: k.ship.status, method: k.ship.method, courier: k.ship.courier,
         checkout_url: k.ship.checkout_url, tracking: k.ship.tracking, deliv: k.ship.deliv, pickup: k.ship.pickup, ship_date: k.ship.ship_date, arrive_date: k.ship.arrive_date });
@@ -188,7 +188,7 @@
     const P = (t, r) => R[t].push(r);
     const s = db.settings || {};
     P('settings', { id: 1, rate: N0(s.rate), fee_pct: N0(s.feePct), rate_kg: N0(s.rateKg), rate_100: N0(s.rate100), vol_div: N0(s.volDiv) || 6000,
-      vol_rate_kg: N0(s.volRateKg), vol_rate_100: N0(s.volRate100), vol_rate_l: N0(s.volRateL), pack_opts: s.packOpts || [], pay_info: S(s.pay) });
+      vol_rate_kg: N0(s.volRateKg), vol_rate_100: N0(s.volRate100), vol_rate_l: N0(s.volRateL), pack_opts: s.packOpts || [], pay_info: S(s.pay), wa_order: S(s.waOrder) });
     (db.users || []).forEach(u => P('profiles', { id: u.id, name: S(u.name), phone: S(u.phone), role: u.role, active: !!u.active }));
     Object.keys(db.perms || {}).forEach(role => Object.keys(db.perms[role]).forEach(m => P('role_perms', { role, module: m, level: N0(db.perms[role][m]) })));
     (db.customers || []).forEach(c => { if (c.stub) return;
@@ -199,7 +199,7 @@
       const tt = o.type === 'titip';
       const row = { id: o.id, customer_id: o.customerId, type: tt ? 'titip' : 'beli', platform: S(o.platform), date: D(o.date), rate: N0(o.rate), fee_pct: N0(o.feePct),
         rate_kg: (tt || o.wmode === 'order') ? N0(o.rateKg) : null, rate_100: (tt || o.wmode === 'order') ? N0(o.rate100) : null,
-        weigh_mode: o.wmode === 'order' ? 'order' : 'item', weigh_g: (+o.weighG > 0) ? Math.round(+o.weighG) : null, weigh_at: (+o.weighG > 0 && o.weighAt) ? o.weighAt : null, vol_div: N0(o.volDiv) || 6000,
+        weigh_mode: (o.noWeight && !tt) ? 'none' : (o.wmode === 'order' ? (o.wbatch ? 'batch' : 'order') : 'item'), weigh_g: (o.wmode === 'order' && !o.wbatch && +o.weighG > 0) ? Math.round(+o.weighG) : null, weigh_at: (o.wmode === 'order' && !o.wbatch && +o.weighG > 0 && o.weighAt) ? o.weighAt : null, vol_div: N0(o.volDiv) || 6000,
         vol_rate_kg: N0(o.volRateKg), vol_rate_100: N0(o.volRate100), vol_rate_l: N0(o.volRateL), bill_goods: o.billGoods === true, cap: o.cap !== false, extra: N0(o.extra), note: S(o.note), cancelled: !!o.cancelled };
       if (o.token) row.track_token = o.token;
       P('orders', row);
@@ -211,7 +211,7 @@
     (db.payments || []).forEach(p => P('payments', { id: p.id, order_id: p.orderId, date: D(p.date), type: p.type, amount: N0(p.amount), method: S(p.method), note: S(p.note) }));
     (db.packages || []).forEach(k => {
       P('packages', { id: k.id, customer_id: k.customerId, grams: N0(k.grams), note: S(k.note), status: k.status, history: k.history || [] });
-      (k.items || []).forEach(x => P('package_items', { package_id: k.id, order_id: x.orderId, item_id: x.itemId, qty: N0(x.qty) }));
+      (k.items || []).forEach(x => P('package_items', { package_id: k.id, order_id: x.orderId, item_id: x.itemId, qty: N0(x.qty), grams: N0(x.g) }));
       (k.fees || []).forEach(f => P('package_fees', { fid: f.id, package_id: k.id, order_id: f.orderId, label: S(f.label), amount: N0(f.amount) }));
       const h = k.ship; if (h && !h.stub) P('shipments', { package_id: k.id, status: h.status, method: h.method, courier: S(h.courier), checkout_url: S(h.checkoutUrl), tracking: S(h.tracking),
         cost: N0(h.cost), ship_date: D(h.shipDate), arrive_date: D(h.arriveDate), notes: S(h.notes), history: h.history || [], deliv: h.deliv || 'courier', pickup: S(h.pickup) });

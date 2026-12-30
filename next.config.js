@@ -11,6 +11,7 @@ module.exports = {
       { source: '/app', destination: '/app.html' },
       { source: '/lacak/:token', destination: '/app.html' },
       { source: '/testimoni', destination: '/app.html' },
+      { source: '/katalog', destination: '/app.html' },
       { source: '/login', destination: '/login.html' },
     ];
   },
@@ -19,6 +20,7 @@ module.exports = {
       { source: '/:path*', headers: secure },
       { source: '/lacak/:token', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }] },
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+      { source: '/api/katalog-foto/:id', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }] },
     ];
   },
 };

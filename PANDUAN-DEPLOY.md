@@ -90,3 +90,23 @@ Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
 1. Supabase: jalankan `supabase/09-harga-rupiah.sql` (hasil: OK, kolom_price_cur_1 = 1).
 2. GitHub: unggah isi folder proyek yang baru, Commit changes.
 3. Di form order, setiap barang punya pilihan Mata uang harga (Yuan atau Rupiah). Barang berharga Rupiah tidak dikali kurs.
+
+## Pembaruan: katalog barang fix price
+Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
+1. Supabase: jalankan `supabase/10-katalog.sql` (hasil: OK, tabel_2 = 2, folder_awal_5 = 5).
+2. GitHub: unggah isi folder proyek yang baru, Commit changes.
+3. Admin: menu Katalog barang. Kelola folder, tambah barang (foto, harga Rupiah, deskripsi, link toko asal, tersedia atau habis, tampil atau sembunyi).
+4. Isi Nomor WhatsApp untuk pesanan katalog di Pengaturan bisnis (format 08... atau 628...).
+5. Link untuk customer: `https://alamat-aplikasi/katalog` (tombol Salin link katalog). Halaman ini tidak butuh login dan hanya menampilkan barang yang berstatus tampil, tanpa link toko asal.
+6. Di katalog admin, centang beberapa barang lalu klik Buat order dari pilihan untuk membuat order dengan harga Rupiah.
+
+## Pembaruan: pesanan masuk dari katalog, penimbangan per paket, tanpa ongkos berat
+Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
+1. Supabase: jalankan `supabase/11-pesanan-katalog-timbang.sql` (hasil: OK, tabel_catalog_requests_1 = 1, kolom_grams_1 = 1).
+2. GitHub: unggah isi folder proyek yang baru, Commit changes. Tunggu Vercel Ready, lalu Ctrl+Shift+R.
+3. Pesanan masuk: di halaman `/katalog` customer menekan Kirim pesanan ke sistem (isi nama dan WhatsApp). Pesanan muncul di Katalog barang, tombol Pesanan masuk (ada angka merah di menu). Klik Jadikan order: customer dicari atau dibuat otomatis dari nomor WhatsApp, lalu form order terisi dengan barang berharga Rupiah. Harga dihitung ulang di server dari katalog. Satu perangkat dibatasi 5 pesanan per 10 menit. Tombol WhatsApp tetap ada.
+4. Penimbangan: di form order ada pilihan Per paket (bawaan), Satu kali per invoice, atau Tanpa ongkos berat. Per paket: timbang saat packing hanya barang yang dicentang, biaya berat masuk invoice per paket, jadi pengiriman terpisah atau pesanan susulan aman. Order lama tidak berubah.
+5. Packing: pilih customer dulu (ada pencarian), centang barang, isi berat (opsional, bisa diisi nanti di detail paket), lalu Buat paket.
+
+## Link customer minta login Vercel?
+Itu fitur Deployment Protection Vercel, bukan aplikasi ini. Vercel, buka proyek, Settings, Deployment Protection, matikan Vercel Authentication, Save. Login aplikasi untuk admin tetap berlaku. Atau pasang domain sendiri di Vercel (domain produksi sendiri tidak terkunci).
