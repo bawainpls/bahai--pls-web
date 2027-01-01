@@ -183,7 +183,7 @@ between("/* ---------- init ---------- */","\n})();\n","""/* ---------- init ---
   const bootEl=document.getElementById('boot');
   try{
     if(PUBK){
-      document.title='Katalog produk · bawain_pls';
+      document.title='Katalog @bawainpls';
       let d=null;
       try{const x=await apiJson('/api/katalog');if(x.r.ok&&x.j.catalog){d=Object.assign(BM.fromRows({}),{pub:true,catalog:x.j.catalog});d.settings=Object.assign({},d.settings,{waOrder:x.j.wa||''});}}catch(e){}
       db=norm(d||Object.assign(BM.fromRows({}),{pub:true,catalog:{folders:[],items:[]}}));

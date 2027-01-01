@@ -1390,6 +1390,7 @@ function katalogList(){
   return (ui.tF==='all'&&!(ui.tQ||'').trim())?katHome(act):katView();
 }
 function catSide(){
+  if(!catData().items.some(i=>i.active))return '';
   const F=catNormF(),q=(ui.tQ||'').trim(),path=(F==='all'||F==='none')?[]:catPathArr(F).map(f=>f.id);
   const on=id=>!q&&(id==='all'?F==='all':id==='none'?F==='none':path[0]===id);
   const b=(id,label,n)=>'<button type="button" class="mk-cat'+(on(id)?' on':'')+'" data-act="cat-folder" data-f="'+esc(id)+'"'+(on(id)?' aria-current="true"':'')+'><span>'+esc(label)+'</span><small>'+n+'</small></button>';
@@ -1406,8 +1407,8 @@ function cartBar(){
 }
 function pageKatalog(){
   const back=ui.fromAdmin?'<div class="ro-banner">Pratinjau halaman customer. <button class="linkbtn" data-act="back-admin-cat">Kembali ke aplikasi</button></div>':'';
-  return back+'<div class="mk"><header class="mk-top"><div class="mk-brand"><span class="brand-mark">'+logoImg(44)+'</span><div><b>bawain_pls</b><small>Katalog produk</small></div></div><div class="mk-search"><label class="sr" for="f-tq">Cari produk</label>'+ic('search',18)+'<input id="f-tq" type="search" data-bind="tQ" value="'+esc(ui.tQ)+'" placeholder="Cari produk, misalnya tas atau sepatu" autocomplete="off"></div><button type="button" class="mk-cartbtn" data-act="cart-open" aria-label="Buka keranjang"><span id="cartcount">'+catCartCount()+'</span></button></header>'+
-  '<div class="mk-wrap"><div id="catchips">'+catSide()+'</div><main class="mk-main"><div id="list">'+katalogList()+'</div></main></div></div><div id="cartbar">'+cartBar()+'</div>';
+  return back+'<div class="mk"><header class="mk-top"><div class="mk-brand"><span class="brand-mark">'+logoImg(44)+'</span><div><b>Katalog @bawainpls</b><small>Jastip China</small></div></div><div class="mk-search"><label class="sr" for="f-tq">Cari produk</label>'+ic('search',18)+'<input id="f-tq" type="search" data-bind="tQ" value="'+esc(ui.tQ)+'" placeholder="Cari produk, misalnya tas atau sepatu" autocomplete="off"></div><button type="button" class="mk-cartbtn" data-act="cart-open" aria-label="Buka keranjang"><span id="cartcount">'+catCartCount()+'</span></button></header>'+
+  '<div class="mk-wrap'+(catData().items.some(i=>i.active)?'':' solo')+'"><div id="catchips">'+catSide()+'</div><main class="mk-main"><div id="list">'+katalogList()+'</div></main></div></div><div id="cartbar">'+cartBar()+'</div>';
 }
 function catRefresh(){
   const c=$('#catchips');if(c)c.innerHTML=catChips(ui.page==='katalog');
@@ -2118,7 +2119,7 @@ if(!window.claude)window.claude={use:async n=>n==='downloads'?{save:async o=>{co
   const bootEl=document.getElementById('boot');
   try{
     if(PUBK){
-      document.title='Katalog produk · bawain_pls';
+      document.title='Katalog @bawainpls';
       let d=null;
       try{const x=await apiJson('/api/katalog');if(x.r.ok&&x.j.catalog){d=Object.assign(BM.fromRows({}),{pub:true,catalog:x.j.catalog});d.settings=Object.assign({},d.settings,{waOrder:x.j.wa||''});}}catch(e){}
       db=norm(d||Object.assign(BM.fromRows({}),{pub:true,catalog:{folders:[],items:[]}}));
