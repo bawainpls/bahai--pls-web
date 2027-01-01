@@ -91,11 +91,11 @@ Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
 2. GitHub: unggah isi folder proyek yang baru, Commit changes.
 3. Di form order, setiap barang punya pilihan Mata uang harga (Yuan atau Rupiah). Barang berharga Rupiah tidak dikali kurs.
 
-## Pembaruan: katalog barang fix price
+## Pembaruan: katalog produk fix price (awalnya bernama Katalog barang)
 Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
-1. Supabase: jalankan `supabase/10-katalog.sql` (hasil: OK, tabel_2 = 2, folder_awal_5 = 5).
+1. Supabase: jalankan `supabase/10-katalog.sql` (hasil: OK, tabel_2 = 2, jumlah_kategori = 0. SQL ini tidak lagi membuat kategori contoh).
 2. GitHub: unggah isi folder proyek yang baru, Commit changes.
-3. Admin: menu Katalog barang. Kelola folder, tambah barang (foto, harga Rupiah, deskripsi, link toko asal, tersedia atau habis, tampil atau sembunyi).
+3. Admin: menu Katalog produk. Kelola kategori, tambah produk (foto, harga Rupiah, deskripsi, link toko asal, tersedia atau habis, tampil atau sembunyi).
 4. Isi Nomor WhatsApp untuk pesanan katalog di Pengaturan bisnis (format 08... atau 628...).
 5. Link untuk customer: `https://alamat-aplikasi/katalog` (tombol Salin link katalog). Halaman ini tidak butuh login dan hanya menampilkan barang yang berstatus tampil, tanpa link toko asal.
 6. Di katalog admin, centang beberapa barang lalu klik Buat order dari pilihan untuk membuat order dengan harga Rupiah.
@@ -104,9 +104,18 @@ Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
 Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
 1. Supabase: jalankan `supabase/11-pesanan-katalog-timbang.sql` (hasil: OK, tabel_catalog_requests_1 = 1, kolom_grams_1 = 1).
 2. GitHub: unggah isi folder proyek yang baru, Commit changes. Tunggu Vercel Ready, lalu Ctrl+Shift+R.
-3. Pesanan masuk: di halaman `/katalog` customer menekan Kirim pesanan ke sistem (isi nama dan WhatsApp). Pesanan muncul di Katalog barang, tombol Pesanan masuk (ada angka merah di menu). Klik Jadikan order: customer dicari atau dibuat otomatis dari nomor WhatsApp, lalu form order terisi dengan barang berharga Rupiah. Harga dihitung ulang di server dari katalog. Satu perangkat dibatasi 5 pesanan per 10 menit. Tombol WhatsApp tetap ada.
+3. Pesanan masuk: di halaman `/katalog` customer menekan Kirim pesanan ke sistem (isi nama dan WhatsApp). Pesanan muncul di Katalog produk, tombol Pesanan masuk (ada angka merah di menu). Klik Jadikan order: customer dicari atau dibuat otomatis dari nomor WhatsApp, lalu form order terisi dengan barang berharga Rupiah. Harga dihitung ulang di server dari katalog. Satu perangkat dibatasi 5 pesanan per 10 menit. Tombol WhatsApp tetap ada.
 4. Penimbangan: di form order ada pilihan Per paket (bawaan), Satu kali per invoice, atau Tanpa ongkos berat. Per paket: timbang saat packing hanya barang yang dicentang, biaya berat masuk invoice per paket, jadi pengiriman terpisah atau pesanan susulan aman. Order lama tidak berubah.
 5. Packing: pilih customer dulu (ada pencarian), centang barang, isi berat (opsional, bisa diisi nanti di detail paket), lalu Buat paket.
+
+## Pembaruan: Katalog produk gaya marketplace, kategori bertingkat, impor daftar harga
+Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
+1. Supabase: jalankan `supabase/12-kategori-bertingkat.sql` (hasil: OK, kolom_parent_1 = 1). SQL ini juga menghapus 5 folder contoh lama (Snack, Fashion anak, Fashion wanita, High end brand fashion, Makeup) kalau masih utuh: namanya belum kamu ubah dan belum ada produknya. Yang sudah kamu ubah atau isi tidak disentuh.
+2. GitHub: unggah isi folder proyek yang baru, Commit changes. Tunggu Vercel Ready, lalu Ctrl+Shift+R.
+3. Menu Barang sekarang bernama Katalog produk. Kategori dibuat sendiri oleh admin: tombol Kelola kategori, isi nama, lalu pilih Letakkan di. Contoh: Tas, lalu MUVA di dalam Tas. Sepatu, lalu Sepatu wanita di dalam Sepatu, lalu Heels, Flatshoes, Sandal di dalam Sepatu wanita. Maksimal 3 tingkat. Kategori bisa diganti nama atau dipindah kapan saja. Kategori yang masih punya sub-kategori tidak bisa dihapus.
+4. Halaman customer `/katalog` berbentuk marketplace: daftar kategori di kiri, sub-kategori dan produk di kanan, pencarian, urutkan, detail produk, keranjang, lalu Kirim pesanan atau Pesan lewat WhatsApp. Kategori tanpa produk tampil otomatis tersembunyi dari customer.
+5. Impor daftar harga: Katalog produk, tombol Impor daftar. Tempel satu produk per baris dengan format `nama | harga | varian` (varian boleh kosong). Bawaannya harga dalam Rupiah dan langsung dipakai sebagai harga jual, contoh `Mini Bag | 1760000 | Cokelat` atau `Boston Bag | Rp 1.940.000`. Pilih kategori tujuan, cek pratinjau, lalu Impor. Kalau harga di daftar masih yuan, ganti pilihan Harga di daftar ke Yuan: harga jual dihitung yuan x kurs + tambahan lalu dibulatkan ke atas (isian kurs, tambahan, dan pembulatan muncul di form). Produk yang namanya dan variannya sudah ada di kategori itu dilewati. Foto ditambahkan nanti lewat tombol Ubah di tiap produk.
+6. Untuk memindahkan banyak produk ke kategori lain: centang produknya, pilih Pindahkan ke..., klik Pindahkan.
 
 ## Link customer minta login Vercel?
 Itu fitur Deployment Protection Vercel, bukan aplikasi ini. Vercel, buka proyek, Settings, Deployment Protection, matikan Vercel Authentication, Save. Login aplikasi untuk admin tetap berlaku. Atau pasang domain sendiri di Vercel (domain produksi sendiri tidak terkunci).

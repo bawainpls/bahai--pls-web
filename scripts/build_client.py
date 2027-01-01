@@ -100,6 +100,14 @@ let CATQ=Promise.resolve();
 async function reloadCatalog(){try{const x=await apiJson('/api/katalog-admin');if(x.r.ok&&x.j.catalog){db.catalog=x.j.catalog;if(x.j.requests)db.catReq=x.j.requests;if(ui.page==='catalog')renderView();}}catch(e){}}
 function catPush(a){
   if(PUB)return;
+  if(a.a==='items-save'){
+    const mp=x=>({id:x.id,folderId:x.folderId||'',name:x.name,variant:x.variant||'',desc:x.desc||'',price:x.price,stock:!!x.stock,active:!!x.active,link:x.link||''});
+    for(let k=0;k<a.items.length;k+=100){const chunk=a.items.slice(k,k+100).map(mp);
+      CATQ=CATQ.then(()=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'items-save',items:chunk})})).then(x=>{
+        if(!x.r.ok){toast('Produk belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+      }).catch(()=>{toast('Koneksi bermasalah. Produk belum tersimpan.');});}
+    return;
+  }
   const it=a.item,body={a:a.a};
   if(a.a==='item-save'){body.item={id:it.id,folderId:it.folderId||'',name:it.name,variant:it.variant||'',desc:it.desc||'',price:it.price,stock:!!it.stock,active:!!it.active,link:it.link||''};if(a.photo)body.photo=a.photo;if(a.photoDel)body.photoDel=true;}
   else if(a.a==='folder-save'){body.folder=a.folder;body.pos=a.pos;}
@@ -175,7 +183,7 @@ between("/* ---------- init ---------- */","\n})();\n","""/* ---------- init ---
   const bootEl=document.getElementById('boot');
   try{
     if(PUBK){
-      document.title='Katalog barang · bawain_pls';
+      document.title='Katalog produk · bawain_pls';
       let d=null;
       try{const x=await apiJson('/api/katalog');if(x.r.ok&&x.j.catalog){d=Object.assign(BM.fromRows({}),{pub:true,catalog:x.j.catalog});d.settings=Object.assign({},d.settings,{waOrder:x.j.wa||''});}}catch(e){}
       db=norm(d||Object.assign(BM.fromRows({}),{pub:true,catalog:{folders:[],items:[]}}));

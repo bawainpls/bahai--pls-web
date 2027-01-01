@@ -11,8 +11,8 @@ export async function GET(req) {
   try {
     const a = adminClient();
     const [f, i, s] = await Promise.all([
-      a.from('catalog_folders').select('id,name').order('pos', { ascending: true }).order('created_at', { ascending: true }),
-      a.from('catalog_items').select('id,folder_id,name,variant,description,price,in_stock,active,photo_v').eq('active', true).order('name', { ascending: true }).limit(1000),
+      a.from('catalog_folders').select('id,name,parent_id').order('pos', { ascending: true }).order('created_at', { ascending: true }),
+      a.from('catalog_items').select('id,folder_id,name,variant,description,price,in_stock,active,photo_v,created_at').eq('active', true).order('created_at', { ascending: true }).order('id', { ascending: true }).limit(2000),
       a.from('settings').select('wa_order').limit(1).maybeSingle(),
     ]);
     if (f.error) throw f.error;

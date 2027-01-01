@@ -34,11 +34,6 @@ do $$ begin
   end if;
 end $$;
 
-insert into public.catalog_folders (id, name, pos) values
-  ('f-snack', 'Snack', 1), ('f-fashion-anak', 'Fashion anak', 2), ('f-fashion-wanita', 'Fashion wanita', 3),
-  ('f-high-end', 'High end brand fashion', 4), ('f-makeup', 'Makeup', 5)
-on conflict (id) do nothing;
-
 select 'OK' as hasil,
   (select count(*) from information_schema.tables where table_schema='public' and table_name in ('catalog_folders','catalog_items')) as tabel_2,
-  (select count(*) from public.catalog_folders) as folder_awal_5;
+  (select count(*) from public.catalog_folders) as jumlah_kategori;
