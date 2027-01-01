@@ -1346,6 +1346,7 @@ function cartText(){
   const lines=L.map((x,n)=>{const sub=x.i.price*x.q;t+=sub;return (n+1)+'. '+x.i.name+(x.i.variant?' ('+x.i.variant+')':'')+' x'+x.q+' = '+fmtRp(sub);});
   return 'Halo bawain_pls, aku mau pesan dari katalog:\n'+lines.join('\n')+'\nTotal produk: '+fmtRp(t)+'\n\nNama:\nAlamat pengiriman:';
 }
+const KAT_NOTE='Harga produk sudah termasuk fee dan pajak (all in) hingga tiba di Indonesia. Mohon konfirmasi kembali kepada admin melalui WhatsApp sebelum melakukan pembayaran.';
 function catCtl(i,big){
   const q=ui.cart[i.id]||0,sz=big?'':' sm';
   if(!i.stock)return '<button type="button" class="btn btn-ghost'+sz+' pc-add" disabled>Habis</button>';
@@ -1361,7 +1362,7 @@ function katSec(key,title,L,go){
   return '<section class="mk-sec"><div class="mk-sh"><h2>'+esc(title)+'</h2>'+(go?'<button type="button" class="linkbtn" data-act="cat-folder" data-f="'+esc(go)+'">Lihat semua ('+L.length+') ›</button>':'')+'</div><div class="pc-rowwrap"><button type="button" class="row-nav prev" data-act="row-go" data-r="'+esc(key)+'" data-d="-1" aria-label="Geser ke kiri">‹</button><div class="pc-row" id="row-'+esc(key)+'" tabindex="0" role="list" aria-label="'+esc(title)+'">'+top.map(i=>katCard(i,false)).join('')+'</div><button type="button" class="row-nav next" data-act="row-go" data-r="'+esc(key)+'" data-d="1" aria-label="Geser ke kanan">›</button></div></section>';
 }
 function katHome(act){
-  let h='<div class="mk-how"><div><i>1</i><b>Pilih produk</b><span>Cari lewat kategori di kiri atau kolom pencarian.</span></div><div><i>2</i><b>Masukkan keranjang</b><span>Tekan Keranjang di produk yang kamu mau.</span></div><div><i>3</i><b>Kirim pesanan</b><span>Admin menghubungi lewat WhatsApp untuk ongkir dan pembayaran.</span></div></div>';
+  let h='<div class="mk-how"><div><i>1</i><b>Pilih produk</b><span>Cari lewat kategori di kiri atau kolom pencarian.</span></div><div><i>2</i><b>Masukkan keranjang</b><span>Tekan Keranjang di produk yang kamu mau.</span></div><div><i>3</i><b>Kirim pesanan</b><span>Admin mengonfirmasi pesanan melalui WhatsApp sebelum pembayaran.</span></div></div>';
   if(act.length>8){const nw=act.filter(i=>i.stock).sort((a,b)=>(a.created||'')<(b.created||'')?1:(a.created||'')>(b.created||'')?-1:0).slice(0,10);if(nw.length)h+=katSec('baru','Baru ditambahkan',nw,'');}
   catKids('').forEach(f=>{const ids=catIds(f.id),L=act.filter(i=>ids.indexOf(i.folderId)>=0);if(L.length)h+=katSec('k-'+f.id,f.name,L,f.id);});
   const un=act.filter(i=>!catFolder(i.folderId));if(un.length)h+=katSec('lain','Lainnya',un,'none');
@@ -1403,7 +1404,7 @@ function catCartCount(){const n=cartItems().reduce((s,x)=>s+x.q,0);return ic('ca
 function cartBar(){
   const L=cartItems();if(!L.length)return '';
   const n=L.reduce((s,x)=>s+x.q,0),t=L.reduce((s,x)=>s+x.q*x.i.price,0);
-  return '<div class="cart-bar"><div><b>'+n+' produk</b> · <span class="num">'+fmtRp(t)+'</span><div class="sub">Ongkir dan biaya lain dihitung admin.</div></div><button type="button" class="btn btn-primary" data-act="cart-open">'+ic('cart',16)+' Lihat keranjang</button></div>';
+  return '<div class="cart-bar"><div><b>'+n+' produk</b> · <span class="num">'+fmtRp(t)+'</span><div class="sub">Sudah termasuk fee dan pajak (all in).</div></div><button type="button" class="btn btn-primary" data-act="cart-open">'+ic('cart',16)+' Lihat keranjang</button></div>';
 }
 function pageKatalog(){
   const back=ui.fromAdmin?'<div class="ro-banner">Pratinjau halaman customer. <button class="linkbtn" data-act="back-admin-cat">Kembali ke aplikasi</button></div>':'';
@@ -1438,12 +1439,12 @@ function cartAct(act,id){
 function modalCatProd(m){
   const i=catData().items.find(x=>x.id===m.id);if(!i)return modalGone();
   const f=catFolder(i.folderId);
-  return '<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1"><div class="mh"><div><div class="eyebrow">'+(f?esc(catPath(f.id)):'Produk')+'</div><h1 id="mt" class="mt">'+esc(i.name)+'</h1></div>'+closeBtn+'</div><div class="mb"><div class="pd"><div class="pd-img">'+catThumb(i)+'</div><div class="pd-info">'+(i.variant?'<div class="pd-var">'+esc(i.variant)+'</div>':'')+'<div class="pd-price num">'+fmtRp(i.price)+'</div>'+(i.desc?'<p class="pd-desc">'+esc(i.desc)+'</p>':'')+(i.stock?'':'<div class="qa">'+pill('Habis','warn')+'</div>')+'<div class="pc-ctl pd-ctl" data-ctl="'+esc(i.id)+'">'+catCtl(i,true)+'</div><p class="hint">Harga produk saja. Ongkir dan biaya lain dihitung admin, lalu dikonfirmasi lewat WhatsApp sebelum kamu membayar.</p></div></div></div></div>';
+  return '<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1"><div class="mh"><div><div class="eyebrow">'+(f?esc(catPath(f.id)):'Produk')+'</div><h1 id="mt" class="mt">'+esc(i.name)+'</h1></div>'+closeBtn+'</div><div class="mb"><div class="pd"><div class="pd-img">'+catThumb(i)+'</div><div class="pd-info">'+(i.variant?'<div class="pd-var">'+esc(i.variant)+'</div>':'')+'<div class="pd-price num">'+fmtRp(i.price)+'</div>'+(i.desc?'<p class="pd-desc">'+esc(i.desc)+'</p>':'')+(i.stock?'':'<div class="qa">'+pill('Habis','warn')+'</div>')+'<div class="pc-ctl pd-ctl" data-ctl="'+esc(i.id)+'">'+catCtl(i,true)+'</div><p class="hint">'+KAT_NOTE+'</p></div></div></div></div>';
 }
 function modalCatCart(){
   const L=cartItems(),t=L.reduce((s,x)=>s+x.q*x.i.price,0),wa=db.settings.waOrder;
   return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1"><div class="mh"><div><div class="eyebrow">Keranjang</div><h1 id="mt" class="mt">Keranjang belanja</h1></div>'+closeBtn+'</div><div class="mb">'+
-  (L.length?L.map(x=>'<div class="cl"><div class="cl-img">'+catThumb(x.i)+'</div><div class="cl-info"><div class="cl-name">'+esc(x.i.name)+'</div>'+(x.i.variant?'<div class="sub">'+esc(x.i.variant)+'</div>':'')+'<div class="num sub">'+fmtRp(x.i.price)+'</div><button type="button" class="linkbtn" data-act="cart-rm" data-id="'+esc(x.i.id)+'">Hapus</button></div><div class="cl-ctl"><div class="cat-qty"><button type="button" class="btn btn-ghost sm" data-act="cart-dec" data-id="'+esc(x.i.id)+'" aria-label="Kurangi '+esc(x.i.name)+'">−</button><b class="num">'+x.q+'</b><button type="button" class="btn btn-soft sm" data-act="cart-inc" data-id="'+esc(x.i.id)+'" aria-label="Tambah '+esc(x.i.name)+'">+</button></div><b class="num">'+fmtRp(x.q*x.i.price)+'</b></div></div>').join('')+'<div class="rowline cl-total"><b>Total produk</b><b class="num">'+fmtRp(t)+'</b></div><p class="hint">Ongkir dan biaya lain dihitung admin setelah pesananmu masuk. Kami konfirmasi lewat WhatsApp sebelum kamu membayar.</p>':empty('Keranjang masih kosong','Pilih produk yang kamu mau, lalu tekan Keranjang.','',''))+'</div>'+
+  (L.length?L.map(x=>'<div class="cl"><div class="cl-img">'+catThumb(x.i)+'</div><div class="cl-info"><div class="cl-name">'+esc(x.i.name)+'</div>'+(x.i.variant?'<div class="sub">'+esc(x.i.variant)+'</div>':'')+'<div class="num sub">'+fmtRp(x.i.price)+'</div><button type="button" class="linkbtn" data-act="cart-rm" data-id="'+esc(x.i.id)+'">Hapus</button></div><div class="cl-ctl"><div class="cat-qty"><button type="button" class="btn btn-ghost sm" data-act="cart-dec" data-id="'+esc(x.i.id)+'" aria-label="Kurangi '+esc(x.i.name)+'">−</button><b class="num">'+x.q+'</b><button type="button" class="btn btn-soft sm" data-act="cart-inc" data-id="'+esc(x.i.id)+'" aria-label="Tambah '+esc(x.i.name)+'">+</button></div><b class="num">'+fmtRp(x.q*x.i.price)+'</b></div></div>').join('')+'<div class="rowline cl-total"><b>Total produk</b><b class="num">'+fmtRp(t)+'</b></div><p class="hint">'+KAT_NOTE+'</p>':empty('Keranjang masih kosong','Pilih produk yang kamu mau, lalu tekan Keranjang.','',''))+'</div>'+
   '<div class="mf"><div class="grp"><button type="button" class="btn btn-ghost" data-act="close-modal">Lanjut belanja</button></div><div class="grp">'+(L.length?(digits(wa).length>=8?'<a class="btn btn-ghost" href="'+esc(waLink(wa,cartText()))+'" target="_blank" rel="noopener">Pesan lewat WhatsApp</a>':'')+'<button type="button" class="btn btn-primary" data-act="cart-send">Kirim pesanan</button>':'')+'</div></div></div>';
 }
 function catResize(file,max){
@@ -1469,7 +1470,7 @@ function modalCatSend(m){
   '<label class="field" for="sf-wa">Nomor WhatsApp<input id="sf-wa" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" value="'+esc(f.wa||'')+'"></label>'+
   '<label class="field" for="sf-addr">Alamat pengiriman (boleh diisi nanti)<textarea id="sf-addr" maxlength="400">'+esc(f.address||'')+'</textarea></label>'+
   '<label class="field" for="sf-note">Catatan<input id="sf-note" maxlength="200" value="'+esc(f.note||'')+'"></label>'+
-  '<p class="hint">Ongkir dan biaya lain dihitung admin. Kami menghubungi kamu lewat WhatsApp untuk konfirmasi dan pembayaran.</p></div>'+
+  '<p class="hint">Harga produk sudah termasuk fee dan pajak (all in) hingga tiba di Indonesia. Admin akan menghubungi Anda melalui WhatsApp untuk konfirmasi sebelum pembayaran.</p></div>'+
   '<div class="mf"><div class="grp"></div><div class="grp"><button type="button" class="btn btn-ghost" data-act="close-modal">Batal</button><button class="btn btn-primary" type="submit" id="sf-go">Kirim pesanan</button></div></div></form>';
 }
 function modalCatSent(m){
