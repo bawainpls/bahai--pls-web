@@ -106,6 +106,9 @@ where ((f.id = 'f-snack' and f.name = 'Snack')
   and not exists (select 1 from public.catalog_items i where i.folder_id = f.id)
   and not exists (select 1 from public.catalog_folders c where c.parent_id = f.id);
 
+-- 9. Minta API Supabase membaca ulang struktur tabel supaya kolom dan tabel baru langsung terbaca.
+notify pgrst, 'reload schema';
+
 select case when
     (select count(*) from information_schema.tables where table_schema='public' and table_name in ('catalog_folders','catalog_items','catalog_requests','catalog_variants')) = 4
     and (select count(*) from information_schema.columns where table_schema='public' and table_name='catalog_items' and column_name in ('trend','promo','rec','var_label')) = 4

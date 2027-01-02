@@ -104,8 +104,9 @@ sql12:'SQL 12 belum dijalankan di Supabase, jadi kategori bertingkat belum aktif
 sql13:'SQL 13 belum dijalankan di Supabase. Produk dan kategori dasar tetap tampil, tetapi variasi produk, foto variasi, dan label Trend, Promo, Recommended belum bisa disimpan. Jalankan file 13-katalog-lengkap.sql di Supabase > SQL Editor, lalu muat ulang halaman ini.'};
 const catWarn=w=>w==='sql13'?CATERR.sql13:w==='sql12'?CATERR.sql12:'';
 async function reloadCatalog(){try{const x=await apiJson('/api/katalog-admin');if(x.r.ok&&x.j.catalog){db.catalog=x.j.catalog;if(x.j.requests)db.catReq=x.j.requests;if(x.j.warn)ui.catErr=catWarn(x.j.warn);if(ui.page==='catalog')renderView();}}catch(e){}}
-function catFail(x){ui.catErr=(x&&x.r.status===409&&x.j.error)?x.j.error:CATERR.save;}
-function catOk(){if(ui.catErr===CATERR.save)ui.catErr='';}
+const catDet=x=>x&&x.j&&x.j.detail?' Detail teknis: '+x.j.detail:'';
+function catFail(x){if(x&&x.r.status===409&&x.j.error){ui.catErr=x.j.error;ui.catErrKind='';}else{ui.catErr=CATERR.save+catDet(x);ui.catErrKind='save';}}
+function catOk(){if(ui.catErrKind==='save'){ui.catErr='';ui.catErrKind='';}}
 const catPost=b=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
 function catPush(a){
   if(PUB)return;
@@ -163,7 +164,7 @@ async function loadState(){
   if(!x.r.ok){const e=new Error(x.j.error||'Gagal memuat data');e.status=x.r.status;throw e;}
   const d=norm(BM.fromRows(x.j.rows));
   d.catalog={folders:[],items:[]};d.catReq=[];
-  try{const c=await apiJson('/api/katalog-admin');if(c.r.ok&&c.j.catalog){d.catalog=c.j.catalog;d.catReq=c.j.requests||[];ui.catErr=catWarn(c.j.warn);}else if(c.r.status!==403){ui.catErr=CATERR.load;}}catch(e){ui.catErr=CATERR.load;}
+  try{const c=await apiJson('/api/katalog-admin');if(c.r.ok&&c.j.catalog){d.catalog=c.j.catalog;d.catReq=c.j.requests||[];ui.catErr=catWarn(c.j.warn);}else if(c.r.status!==403){ui.catErr=CATERR.load+catDet(c);}}catch(e){ui.catErr=CATERR.load;}
   try{d.seen=localStorage.getItem('bp-seen')||'';}catch(e){d.seen='';}
   return d;
 }
@@ -214,7 +215,7 @@ between("/* ---------- init ---------- */","\n})();\n","""/* ---------- init ---
     if(PUBK){
       document.title='Katalog @bawainpls';
       let d=null;
-      try{const x=await apiJson('/api/katalog');if(x.r.ok&&x.j.catalog){d=Object.assign(BM.fromRows({}),{pub:true,catalog:x.j.catalog});d.settings=Object.assign({},d.settings,{waOrder:x.j.wa||''});}}catch(e){}
+      try{const x=await apiJson('/api/katalog');if(x.r.ok&&x.j.catalog){d=Object.assign(BM.fromRows({}),{pub:true,catalog:x.j.catalog});d.settings=Object.assign({},d.settings,{waOrder:x.j.wa||''});}else ui.pubErr=true;}catch(e){ui.pubErr=true;}
       db=norm(d||Object.assign(BM.fromRows({}),{pub:true,catalog:{folders:[],items:[]}}));
     }else if(PUBT){
       document.title='Testimoni customer · bawain_pls';

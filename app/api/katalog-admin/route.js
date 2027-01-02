@@ -4,7 +4,7 @@ import { hit, ipOf } from '../../../lib/limit';
 import { ID_RE, VAR_MAX, ordersLevel, mapCatalog, hasV13, ITEM_COLS, ITEM_COLS13, VAR_COLS } from '../../../lib/catalog';
 
 export const dynamic = 'force-dynamic';
-const fail = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
+const fail = (m, s = 400, e = null) => NextResponse.json(e && e.message ? { error: m, detail: String(e.message).slice(0, 240) } : { error: m }, { status: s });
 
 export async function GET() {
   const { user, profile } = await currentUser();
@@ -24,8 +24,8 @@ export async function GET() {
     f = await a.from('catalog_folders').select('id,name').order('pos', { ascending: true }).order('created_at', { ascending: true });
     if (!warn) warn = 'sql12';
   }
-  if (vr.error) return fail('Katalog belum bisa dimuat', 500);
-  if (f.error || i.error) return fail('Katalog belum bisa dimuat', 500);
+  if (vr.error) return fail('Katalog belum bisa dimuat', 500, vr.error);
+  if (f.error || i.error) return fail('Katalog belum bisa dimuat', 500, f.error || i.error);
   const requests = (r.data || []).map(x => ({ id: x.id, created: x.created_at, name: x.name, wa: x.wa, address: x.address, note: x.note, items: x.items, total: Number(x.total), status: x.status, orderId: x.order_id || '' }));
   return NextResponse.json({ catalog: mapCatalog(f.data, i.data, true, vr.data), requests, warn });
 }
@@ -49,7 +49,7 @@ export async function POST(req) {
     if (parent) {
       if (!ID_RE.test(parent) || parent === f.id) return fail('Induk kategori tidak valid.');
       const all = await a.from('catalog_folders').select('id,parent_id');
-      if (all.error) return fail('Kategori belum tersimpan.', 500);
+      if (all.error) return fail('Kategori belum tersimpan.', 500, all.error);
       const par = new Map((all.data || []).map(x => [x.id, x.parent_id || '']));
       if (!par.has(parent)) return fail('Induk kategori tidak ditemukan.');
       let depth = 0, cur = parent;
@@ -63,7 +63,7 @@ export async function POST(req) {
       if (depth + 1 + height(f.id) - 1 > 3) return fail('Kategori maksimal 3 tingkat.');
     }
     const { error } = await a.from('catalog_folders').upsert({ id: f.id, name, parent_id: parent, pos: Math.max(0, Math.min(9999, parseInt(b.pos, 10) || 0)) }, { onConflict: 'id' });
-    if (error) return fail('Kategori belum tersimpan.', 500);
+    if (error) return fail('Kategori belum tersimpan.', 500, error);
     return NextResponse.json({ ok: true });
   }
   if (act === 'req-status') {
@@ -73,7 +73,7 @@ export async function POST(req) {
     const oid = str(b.orderId, 40);
     if (oid && !/^[A-Za-z0-9_-]{1,40}$/.test(oid)) return fail('Id order tidak valid.');
     const { error } = await a.from('catalog_requests').update({ status: st, order_id: st === 'diproses' ? oid : '' }).eq('id', b.id);
-    if (error) return fail('Status belum tersimpan.', 500);
+    if (error) return fail('Status belum tersimpan.', 500, error);
     return NextResponse.json({ ok: true });
   }
   if (act === 'folder-del') {
@@ -81,7 +81,7 @@ export async function POST(req) {
     const kid = await a.from('catalog_folders').select('id').eq('parent_id', b.id).limit(1);
     if (kid.data && kid.data.length) return fail('Kategori ini masih punya sub-kategori. Hapus atau pindahkan sub-kategorinya dulu.', 409);
     const { error } = await a.from('catalog_folders').delete().eq('id', b.id);
-    if (error) return fail('Kategori belum terhapus.', 500);
+    if (error) return fail('Kategori belum terhapus.', 500, error);
     return NextResponse.json({ ok: true });
   }
   if (act === 'items-save') {
@@ -113,14 +113,14 @@ export async function POST(req) {
     const base = Date.now();
     const fresh = rows.filter(r => !old.has(r.id)).map((r, k) => Object.assign(r, { created_at: new Date(base + k).toISOString() }));
     const upd = rows.filter(r => old.has(r.id));
-    if (fresh.length) { const { error } = await a.from('catalog_items').upsert(fresh, { onConflict: 'id' }); if (error) return fail('Produk belum tersimpan.', 500); }
-    if (upd.length) { const { error } = await a.from('catalog_items').upsert(upd, { onConflict: 'id' }); if (error) return fail('Produk belum tersimpan.', 500); }
+    if (fresh.length) { const { error } = await a.from('catalog_items').upsert(fresh, { onConflict: 'id' }); if (error) return fail('Produk belum tersimpan.', 500, error); }
+    if (upd.length) { const { error } = await a.from('catalog_items').upsert(upd, { onConflict: 'id' }); if (error) return fail('Produk belum tersimpan.', 500, error); }
     return NextResponse.json({ ok: true, saved: rows.length });
   }
   if (act === 'item-del') {
     if (!ID_RE.test(String(b.id || ''))) return fail('Id tidak valid.');
     const { error } = await a.from('catalog_items').delete().eq('id', b.id);
-    if (error) return fail('Produk belum terhapus.', 500);
+    if (error) return fail('Produk belum terhapus.', 500, error);
     return NextResponse.json({ ok: true });
   }
   if (act === 'item-save') {
@@ -157,7 +157,7 @@ export async function POST(req) {
     if (!v13 && (vrows.length || vlabel || flags.trend || flags.promo || flags.rec)) return fail('Variasi dan label Trend, Promo, Recommended belum aktif di database. Jalankan SQL 13 (13-katalog-lengkap.sql) di Supabase, lalu coba lagi.', 409);
     if (vrows.length) {
       const own = await a.from('catalog_variants').select('id,item_id').in('id', vrows.map(x => x.id));
-      if (own.error) return fail('Produk belum tersimpan.', 500);
+      if (own.error) return fail('Produk belum tersimpan.', 500, own.error);
       if ((own.data || []).some(x => x.item_id !== it.id)) return fail('Id variasi dipakai produk lain.');
     }
     const row = { id: it.id, folder_id: folder, name, variant: str(it.variant, 120), description: str(it.desc, 1000), price, in_stock: it.stock !== false, active: it.active !== false, link, updated_at: new Date().toISOString() };
@@ -172,13 +172,13 @@ export async function POST(req) {
       row.photo = String(b.photo); row.photo_v = pv = Date.now();
     } else if (b.photoDel) { row.photo = ''; row.photo_v = 0; }
     const { error } = await a.from('catalog_items').upsert(row, { onConflict: 'id' });
-    if (error) return fail('Produk belum tersimpan.', 500);
+    if (error) return fail('Produk belum tersimpan.', 500, error);
     if (v13) {
       const have = await a.from('catalog_variants').select('id').eq('item_id', it.id);
-      if (have.error) return fail('Variasi belum tersimpan.', 500);
+      if (have.error) return fail('Variasi belum tersimpan.', 500, have.error);
       const gone = (have.data || []).map(x => x.id).filter(x => !vids.has(x));
-      if (gone.length) { const d = await a.from('catalog_variants').delete().in('id', gone); if (d.error) return fail('Variasi belum tersimpan.', 500); }
-      if (vrows.length) { const u = await a.from('catalog_variants').upsert(vrows, { onConflict: 'id' }); if (u.error) return fail('Variasi belum tersimpan.', 500); }
+      if (gone.length) { const d = await a.from('catalog_variants').delete().in('id', gone); if (d.error) return fail('Variasi belum tersimpan.', 500, d.error); }
+      if (vrows.length) { const u = await a.from('catalog_variants').upsert(vrows, { onConflict: 'id' }); if (u.error) return fail('Variasi belum tersimpan.', 500, u.error); }
     }
     return NextResponse.json({ ok: true, pv });
   }
@@ -190,7 +190,7 @@ export async function POST(req) {
     if (!ex.data) return fail('Variasi tidak ditemukan. Simpan produknya dulu.', 404);
     if (b.del) {
       const { error } = await a.from('catalog_variants').update({ photo: '', photo_v: 0 }).eq('id', b.varId);
-      if (error) return fail('Foto variasi belum terhapus.', 500);
+      if (error) return fail('Foto variasi belum terhapus.', 500, error);
       return NextResponse.json({ ok: true, pv: 0 });
     }
     const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.photo || ''));
@@ -200,7 +200,7 @@ export async function POST(req) {
     if (!(buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)) return fail('File foto tidak valid.');
     const pv = Date.now();
     const { error } = await a.from('catalog_variants').update({ photo: String(b.photo), photo_v: pv }).eq('id', b.varId);
-    if (error) return fail('Foto variasi belum tersimpan.', 500);
+    if (error) return fail('Foto variasi belum tersimpan.', 500, error);
     return NextResponse.json({ ok: true, pv });
   }
   if (act === 'items-flag') {
@@ -211,7 +211,7 @@ export async function POST(req) {
     if (!['trend', 'promo', 'rec'].includes(key)) return fail('Label tidak dikenal.');
     if (!(await hasV13(a))) return fail('Label Trend, Promo, Recommended belum aktif di database. Jalankan SQL 13 (13-katalog-lengkap.sql) di Supabase dulu.', 409);
     const { error } = await a.from('catalog_items').update({ [key]: b.value === true, updated_at: new Date().toISOString() }).in('id', ids);
-    if (error) return fail('Label belum tersimpan.', 500);
+    if (error) return fail('Label belum tersimpan.', 500, error);
     return NextResponse.json({ ok: true });
   }
   return fail('Aksi tidak dikenal.');
