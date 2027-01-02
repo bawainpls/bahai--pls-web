@@ -117,5 +117,21 @@ Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
 5. Impor daftar harga: Katalog produk, tombol Impor daftar. Tempel satu produk per baris dengan format `nama | harga | varian` (varian boleh kosong). Bawaannya harga dalam Rupiah dan langsung dipakai sebagai harga jual, contoh `Mini Bag | 1760000 | Cokelat` atau `Boston Bag | Rp 1.940.000`. Pilih kategori tujuan, cek pratinjau, lalu Impor. Kalau harga di daftar masih yuan, ganti pilihan Harga di daftar ke Yuan: harga jual dihitung yuan x kurs + tambahan lalu dibulatkan ke atas (isian kurs, tambahan, dan pembulatan muncul di form). Produk yang namanya dan variannya sudah ada di kategori itu dilewati. Foto ditambahkan nanti lewat tombol Ubah di tiap produk.
 6. Untuk memindahkan banyak produk ke kategori lain: centang produknya, pilih Pindahkan ke..., klik Pindahkan.
 
+## Pembaruan: katalog tersimpan di semua perangkat, variasi produk, Trend/Promo/Recommended, harga reseller
+Urutan penting: jalankan SQL dulu, baru unggah aplikasi.
+1. Supabase, SQL Editor: jalankan `supabase/13-katalog-lengkap.sql`. Satu file ini sudah memuat isi SQL 10, 11 (bagian katalog), dan 12, jadi aman walau salah satunya belum pernah dijalankan. Aman dijalankan berulang. Hasil yang benar: kolom `hasil` berisi OK.
+2. Untuk mengecek SQL mana yang sudah dan belum dijalankan: tempel `supabase/00-cek-status.sql` di SQL Editor (hanya membaca, tidak mengubah apa pun). Setiap baris bertuliskan SUDAH atau BELUM beserta nama file yang perlu dijalankan.
+3. GitHub: unggah isi folder proyek yang baru, Commit changes. Tunggu Vercel Ready, lalu Ctrl+Shift+R.
+4. Variasi produk: di Tambah produk atau Ubah produk ada bagian Variasi produk. Isi Jenis variasi (contoh Ukuran, Rasa, Paket), lalu tambah variasi satu per satu atau ketik sekaligus `S, M, L, XL` lalu Tambahkan. Tiap variasi punya nama, harga sendiri (boleh kosong, artinya sama dengan harga produk), stok tersedia atau habis, dan foto (klik kotak foto di kirinya, misalnya foto tiap rasa). Customer memilih variasi dan jumlahnya di detail produk, dan bisa memesan beberapa variasi sekaligus. Server menghitung ulang harga dari variasi yang dipilih.
+5. Label produk: di form produk centang Promo, Trend, atau Recommended. Untuk banyak produk sekaligus: centang produknya di daftar, pilih Label produk..., lalu Terapkan. Promo dan Trend tampil sebagai barisan di bagian atas beranda katalog. Recommended tampil paling depan di kategorinya, dengan strip Recommended di atas daftar kategori. Customer juga bisa menekan chip Promo, Trend, atau Recommended untuk melihat semua produk berlabel itu.
+6. Tulisan Special Price for reseller dan tombol Tanya harga reseller ada di atas beranda katalog dan di bawah tiap halaman kategori. Tombol ini membuka WhatsApp ke nomor admin dengan pesan menanyakan harga reseller. Tombol hanya tampil kalau nomor WhatsApp katalog sudah diisi: Pengaturan bisnis, kolom nomor WhatsApp pesanan katalog.
+
+### Kalau katalog yang diunggah hilang atau tidak sama di perangkat lain
+Penyebab yang paling sering: SQL katalog belum lengkap di Supabase, atau membuka pratinjau di Claude (pratinjau hanya menyimpan data di browser itu sendiri, tidak di server). Cek dulu:
+- Buka aplikasi lewat alamat Vercel (`...vercel.app`), bukan lewat pratinjau Claude.
+- Jalankan `00-cek-status.sql`. Kalau ada baris BELUM, jalankan `13-katalog-lengkap.sql`, lalu muat ulang aplikasi (Ctrl+Shift+R).
+- Kalau ada kotak merah di halaman Katalog produk, baca isinya: itu menjelaskan SQL mana yang kurang.
+Produk yang sebelumnya sudah berhasil tersimpan biasanya masih ada di database dan muncul lagi setelah SQL 13 dijalankan dan aplikasi terbaru diunggah.
+
 ## Link customer minta login Vercel?
 Itu fitur Deployment Protection Vercel, bukan aplikasi ini. Vercel, buka proyek, Settings, Deployment Protection, matikan Vercel Authentication, Save. Login aplikasi untuk admin tetap berlaku. Atau pasang domain sendiri di Vercel (domain produksi sendiri tidak terkunci).

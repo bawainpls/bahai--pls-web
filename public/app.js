@@ -48,6 +48,7 @@ const IC={
  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
  user:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-3.7 3.6-5.8 7.5-5.8s6.9 2.1 7.5 5.8"/>',
  wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="3"/><circle cx="16" cy="13.5" r="1"/>',
+ chat:'<path d="M4 5.5h16v10H10l-4.5 4v-4H4z"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M6 18l2.1-2.1M15.9 8.1 18 6"/>'
 };
 const ic=(n,s)=>'<svg class="ic" width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
@@ -210,7 +211,7 @@ function addPayment(o,amount,type,date,method,note){
 }
 
 /* ---------- ui state ---------- */
-const ui={pkQ:'',pkCust:'',pkW:{},tQ:'',tF:'all',tSort:'grp',tPage:1,catSel:{},catForm:{photo:null},cart:{},page:'dashboard',period:'month',from:'',to:'',oQ:'',oPay:'all',oType:'all',oSort:'new',oFrom:'',oTo:'',oPage:1,cQ:'',cArch:false,cPage:1,pQ:'',pMethod:'all',pPage:1,uF:'all',uQ:'',uPage:1,rv:{rating:0,text:'',photos:[]},vF:'all',vR:'all',vPage:1,invView:'card',busy:false,token:'',fromAdmin:false,aTab:'users',aPage:1,fTab:'pl',fG:'month',fPage:1,rF:'all',rQ:'',rPage:1,kPage:1,sF:'all',sQ:'',sPage:1,modal:null,bell:false};
+const ui={pkQ:'',pkCust:'',pkW:{},tQ:'',tF:'all',tSort:'grp',tFlag:'',pdv:'',flagSel:'',tPage:1,catSel:{},catForm:{photo:null},cart:{},page:'dashboard',period:'month',from:'',to:'',oQ:'',oPay:'all',oType:'all',oSort:'new',oFrom:'',oTo:'',oPage:1,cQ:'',cArch:false,cPage:1,pQ:'',pMethod:'all',pPage:1,uF:'all',uQ:'',uPage:1,rv:{rating:0,text:'',photos:[]},vF:'all',vR:'all',vPage:1,invView:'card',busy:false,token:'',fromAdmin:false,aTab:'users',aPage:1,fTab:'pl',fG:'month',fPage:1,rF:'all',rQ:'',rPage:1,kPage:1,sF:'all',sQ:'',sPage:1,modal:null,bell:false};
 let draft=null,confirmFn=null,lastFocus=null,lastKey='',dupKey='',toastT=null;
 
 function range(){
@@ -1037,7 +1038,7 @@ const MODS=[['customers','Customer'],['orders','Order dan invoice'],['payments',
 const ROLES=['Super Admin','Admin Indonesia','Admin China'];
 const LVL=['Tidak ada','Lihat','Ubah'];
 const PAGEMOD={catalog:'orders',customers:'customers',reviews:'customers',orders:'orders','new-order':'orders',payments:'payments',purchasing:'purchasing',receiving:'receiving',packing:'packing',shipping:'shipping',finance:'finance',users:'users'};
-const ACT_NEED={'req-make':'orders','req-reject':'orders','req-reopen':'orders','cust-link-new':'customers','cust-link-reset':'customers','add-customer':'customers','edit-customer':'customers','archive-customer':'customers','delete-customer':'customers','cat-add':'orders','cat-edit':'orders','cat-stock':'orders','cat-del':'orders','cat-folders':'orders','cat-import':'orders','cat-move':'orders','cat-fsave':'orders','cat-fdel':'orders','cat-order':'orders','cat-photo-clear':'orders','delete-order':'orders','order-for':'orders','new-order':'orders','edit-order':'orders','weigh-save':'orders','dup-order':'orders','cancel-order':'orders','react-order':'orders','add-item':'orders','rm-item':'orders','set-type':'orders','rv-set':'customers','rv-dl':'customers','rv-del':'customers',pay:'payments','fill-due':'payments','add-led':'finance','del-led':'finance','recv-save':'receiving','make-pkg':'packing','add-pfee':'packing','rm-pfee':'packing','del-pkg':'packing',settings:'settings','clear-data':'settings','export-data':'settings','restore-demo':'settings','add-user':'users','edit-user':'users','toggle-user':'users','reset-perms':'users'};
+const ACT_NEED={'req-make':'orders','req-reject':'orders','req-reopen':'orders','cust-link-new':'customers','cust-link-reset':'customers','add-customer':'customers','edit-customer':'customers','archive-customer':'customers','delete-customer':'customers','cat-add':'orders','cat-edit':'orders','cat-stock':'orders','cat-del':'orders','cat-folders':'orders','cat-import':'orders','cat-move':'orders','cat-fsave':'orders','cat-fdel':'orders','cat-order':'orders','cat-photo-clear':'orders','var-add':'orders','var-bulk':'orders','var-rm':'orders','var-photo-clear':'orders','cat-flag-apply':'orders','delete-order':'orders','order-for':'orders','new-order':'orders','edit-order':'orders','weigh-save':'orders','dup-order':'orders','cancel-order':'orders','react-order':'orders','add-item':'orders','rm-item':'orders','set-type':'orders','rv-set':'customers','rv-dl':'customers','rv-del':'customers',pay:'payments','fill-due':'payments','add-led':'finance','del-led':'finance','recv-save':'receiving','make-pkg':'packing','add-pfee':'packing','rm-pfee':'packing','del-pkg':'packing',settings:'settings','clear-data':'settings','export-data':'settings','restore-demo':'settings','add-user':'users','edit-user':'users','toggle-user':'users','reset-perms':'users'};
 const FORM_NEED={orderForm:'orders',custForm:'customers',payForm:'payments',setForm:'settings',pkgForm:'packing',shipForm:'shipping',ledForm:'finance',userForm:'users'};
 const NOPERM='Peranmu tidak punya izin untuk tindakan ini.';
 const defPerms=()=>{const all={};MODS.forEach(m=>all[m[0]]=2);return{'Super Admin':all,'Admin Indonesia':{customers:2,orders:2,payments:2,purchasing:1,receiving:2,packing:2,shipping:2,finance:1,settings:0},'Admin China':{customers:0,orders:1,payments:0,purchasing:2,receiving:2,packing:1,shipping:0,finance:0,settings:0}};};
@@ -1130,9 +1131,24 @@ const CAT_MAXD=3;
 function catData(){if(!db.catalog)db.catalog={folders:[],items:[]};return db.catalog;}
 const catImg=it=>it.photo||(it.pv?'/api/katalog-foto/'+encodeURIComponent(it.id)+'?v='+it.pv:'');
 const catFolder=id=>id?catData().folders.find(f=>f.id===id):null;
-const catThumb=it=>{const u=catImg(it);return u?'<img src="'+esc(u)+'" alt="'+esc(it.name)+'" loading="lazy">':'<span class="cat-ph">'+bow(40)+'</span>';};
+const imgTag=(u,alt,sz)=>u?'<img src="'+esc(u)+'" alt="'+esc(alt||'')+'" loading="lazy">':'<span class="cat-ph">'+bow(sz||40)+'</span>';
+const catThumb=it=>imgTag(catImg(it),it.name);
+/* variasi produk: ukuran, rasa, paket, isi per box. Foto dan harga variasi boleh kosong (ikut produk). */
+const vList=i=>i.vars||[];
+const vImg=(i,v)=>v.photo||(v.pv?'/api/katalog-foto/'+encodeURIComponent(i.id)+'?var='+encodeURIComponent(v.id)+'&v='+v.pv:'');
+const iStock=i=>!!i.stock&&(!vList(i).length||vList(i).some(v=>v.stock));
+const vPrice=(i,v)=>v&&v.price!=null&&v.price>=0?v.price:i.price;
+function priceSpan(i){const L=vList(i),A=L.filter(v=>v.stock),ps=(A.length?A:L).map(v=>vPrice(i,v));return ps.length?{min:Math.min.apply(null,ps),max:Math.max.apply(null,ps)}:{min:i.price,max:i.price};}
+const kPrice=i=>{const p=priceSpan(i);return p.min===p.max?fmtRp(p.min):'Mulai '+fmtRp(p.min);};
+const vLabel=(i,v)=>[i.variant,v?(i.vlabel?i.vlabel+': ':'')+v.name:''].filter(Boolean).join(', ');
+const vWord=i=>(i.vlabel||'variasi').toLowerCase();
+/* label produk yang dipilih admin */
+const FLAGS=[['promo','Promo'],['trend','Trend'],['rec','Recommended']];
+const FSEC={promo:'Promo',trend:'Sedang trend',rec:'Recommended'};
+const tagsHtml=i=>{const t=(i.promo?'<span class="tg promo">Promo</span>':'')+(i.trend?'<span class="tg trend">Trend</span>':'')+(i.rec?'<span class="tg rec">Recommended</span>':'');return t?'<span class="pc-tags">'+t+'</span>':'';};
+const RESELLER_MSG='Halo admin @bawainpls, saya ingin menanyakan harga reseller.';
 const catUrl=()=>location.origin+'/katalog';
-function catSt(i){return !i.active?['Disembunyikan','mute']:!i.stock?['Habis','warn']:['Tersedia','ok'];}
+function catSt(i){return !i.active?['Disembunyikan','mute']:!iStock(i)?['Habis','warn']:['Tersedia','ok'];}
 /* pohon kategori: induk '' = tingkat teratas; induk yang hilang dianggap tingkat teratas */
 function catPar(f){return f.parent&&catFolder(f.parent)&&f.parent!==f.id?f.parent:'';}
 function catKids(id){return catData().folders.filter(f=>catPar(f)===(id||''));}
@@ -1151,12 +1167,12 @@ function catOrder(){const o={};catTree().forEach((x,n)=>{o[x.f.id]=n;});return o
 function catNormF(){if(ui.tF!=='all'&&ui.tF!=='none'&&!catFolder(ui.tF))ui.tF='all';return ui.tF;}
 function catCount(id,pub){const base=catData().items.filter(i=>!pub||i.active);if(id==='all')return base.length;if(id==='none')return base.filter(i=>!catFolder(i.folderId)).length;const s=catIds(id);return base.filter(i=>s.indexOf(i.folderId)>=0).length;}
 function catSortBy(L,s,pub,F){
-  const ord=catOrder(),sr=i=>pub&&!i.stock?1:0,own=F&&F!=='all'&&F!=='none'&&catKids(F).length?F:'',fo=i=>i.folderId===own&&own?9998:(ord[i.folderId]===undefined?9999:ord[i.folderId]),cr=i=>i.created||'';
-  return L.sort((a,b)=>s==='grp'?(fo(a)-fo(b)||sr(a)-sr(b)):(sr(a)-sr(b)||(s==='low'?a.price-b.price:s==='high'?b.price-a.price:s==='az'?a.name.localeCompare(b.name):(cr(a)<cr(b)?1:cr(a)>cr(b)?-1:0))));
+  const ord=catOrder(),sr=i=>pub&&!iStock(i)?1:0,rr=i=>pub&&i.rec?0:1,own=F&&F!=='all'&&F!=='none'&&catKids(F).length?F:'',fo=i=>i.folderId===own&&own?9998:(ord[i.folderId]===undefined?9999:ord[i.folderId]),cr=i=>i.created||'';
+  return L.sort((a,b)=>s==='grp'?(fo(a)-fo(b)||sr(a)-sr(b)||rr(a)-rr(b)):(sr(a)-sr(b)||(s==='low'?priceSpan(a).min-priceSpan(b).min:s==='high'?priceSpan(b).max-priceSpan(a).max:s==='az'?a.name.localeCompare(b.name):(cr(a)<cr(b)?1:cr(a)>cr(b)?-1:0))));
 }
 function catFilter(items,pub){
-  const q=(ui.tQ||'').trim().toLowerCase(),F=catNormF(),ids=(F==='all'||F==='none')?null:catIds(F),useF=!(pub&&q);
-  const L=items.filter(i=>(!pub||i.active)&&(!useF||F==='all'||(F==='none'?!catFolder(i.folderId):ids.indexOf(i.folderId)>=0))&&(!q||(i.name+' '+(i.variant||'')+' '+(i.desc||'')+' '+catPath(i.folderId)).toLowerCase().indexOf(q)>=0));
+  const q=(ui.tQ||'').trim().toLowerCase(),F=catNormF(),ids=(F==='all'||F==='none')?null:catIds(F),fl=pub&&ui.tFlag&&!q?ui.tFlag:'',useF=!(pub&&(q||fl));
+  const L=items.filter(i=>(!pub||i.active)&&(!fl||i[fl])&&(!useF||F==='all'||(F==='none'?!catFolder(i.folderId):ids.indexOf(i.folderId)>=0))&&(!q||(i.name+' '+(i.variant||'')+' '+(i.desc||'')+' '+vList(i).map(v=>v.name).join(' ')+' '+catPath(i.folderId)).toLowerCase().indexOf(q)>=0));
   return catSortBy(L,ui.tSort||'grp',pub,F);
 }
 const SORTS=[['grp','Per kategori'],['new','Terbaru'],['low','Harga terendah'],['high','Harga tertinggi'],['az','Nama A–Z']];
@@ -1188,32 +1204,74 @@ function catalogList(){
   if(!L.length)return empty('Tidak ada produk yang cocok','Coba kategori atau kata kunci lain.','','');
   const pg=paged(L,'t');
   return '<div class="cat-grid">'+pg.rows.map(i=>{const f=catFolder(i.folderId),st=catSt(i);
-    return '<article class="cat-card'+(ui.catSel[i.id]?' sel':'')+'"><label class="cat-pick" for="cs-'+i.id+'"><input id="cs-'+i.id+'" type="checkbox" data-catsel="'+i.id+'" '+(ui.catSel[i.id]?'checked':'')+' aria-label="Pilih '+esc(i.name)+'"></label><div class="cat-img">'+catThumb(i)+'</div><div class="cat-body"><div class="cat-name">'+esc(i.name)+'</div>'+(i.variant?'<div class="sub">'+esc(i.variant)+'</div>':'')+'<div class="cat-price num">'+fmtRp(i.price)+'</div><div class="qa">'+pill(st[0],st[1])+'</div>'+(f?'<div class="sub cat-path">'+esc(catPath(f.id))+'</div>':'<div class="sub cat-path">Belum ada kategori</div>')+(ed?'<div class="qa"><button class="btn btn-ghost sm" data-act="cat-edit" data-id="'+i.id+'">Ubah</button><button class="btn btn-ghost sm" data-act="cat-stock" data-id="'+i.id+'">'+(i.stock?'Tandai habis':'Tersedia lagi')+'</button></div>':'')+'</div></article>';}).join('')+'</div>'+pager('t',pg);
+    return '<article class="cat-card'+(ui.catSel[i.id]?' sel':'')+'"><label class="cat-pick" for="cs-'+i.id+'"><input id="cs-'+i.id+'" type="checkbox" data-catsel="'+i.id+'" '+(ui.catSel[i.id]?'checked':'')+' aria-label="Pilih '+esc(i.name)+'"></label><div class="cat-img">'+catThumb(i)+'</div><div class="cat-body"><div class="cat-name">'+esc(i.name)+'</div>'+(i.variant?'<div class="sub">'+esc(i.variant)+'</div>':'')+'<div class="cat-price num">'+kPrice(i)+'</div><div class="qa">'+pill(st[0],st[1])+(vList(i).length?pill(vList(i).length+' '+vWord(i),'sand'):'')+FLAGS.filter(f=>i[f[0]]).map(f=>pill(f[1],'ok')).join('')+'</div>'+(f?'<div class="sub cat-path">'+esc(catPath(f.id))+'</div>':'<div class="sub cat-path">Belum ada kategori</div>')+(ed?'<div class="qa"><button class="btn btn-ghost sm" data-act="cat-edit" data-id="'+i.id+'">Ubah</button><button class="btn btn-ghost sm" data-act="cat-stock" data-id="'+i.id+'">'+(i.stock?'Tandai habis':'Tersedia lagi')+'</button></div>':'')+'</div></article>';}).join('')+'</div>'+pager('t',pg);
 }
 function catBar(){
   const n=Object.keys(ui.catSel).filter(k=>ui.catSel[k]).length,ed=can('orders',2);
   if(!n)return '';
   const mv=ed?'<span class="movebox"><select id="cat-moveto" aria-label="Pindahkan ke kategori"><option value="">Pindahkan ke...</option><option value="__none"'+(ui.moveTo==='__none'?' selected':'')+'>Tanpa kategori</option>'+catTree().map(x=>'<option value="'+esc(x.f.id)+'"'+(ui.moveTo===x.f.id?' selected':'')+'>'+esc(catPath(x.f.id))+'</option>').join('')+'</select><button class="btn btn-soft sm" data-act="cat-move">Pindahkan</button></span>':'';
-  return '<div class="cat-bar"><span><b>'+n+'</b> produk dipilih</span><span class="qa">'+mv+'<button class="btn btn-ghost sm" data-act="cat-clear">Batal pilih</button>'+(ed?'<button class="btn btn-primary sm" data-act="cat-order">Buat order dari pilihan</button>':'')+'</span></div>';
+  const fl=ed?'<span class="movebox"><select id="cat-flagsel" aria-label="Label produk"><option value="">Label produk...</option>'+FLAGS.map(f=>'<option value="'+f[0]+':1"'+(ui.flagSel===f[0]+':1'?' selected':'')+'>Pasang label '+f[1]+'</option><option value="'+f[0]+':0"'+(ui.flagSel===f[0]+':0'?' selected':'')+'>Lepas label '+f[1]+'</option>').join('')+'</select><button class="btn btn-soft sm" data-act="cat-flag-apply">Terapkan</button></span>':'';
+  return '<div class="cat-bar"><span><b>'+n+'</b> produk dipilih</span><span class="qa">'+mv+fl+'<button class="btn btn-ghost sm" data-act="cat-clear">Batal pilih</button>'+(ed?'<button class="btn btn-primary sm" data-act="cat-order">Buat order dari pilihan</button>':'')+'</span></div>';
 }
 function pageCatalog(){
   const ed=can('orders',2);
   const nr=(db.catReq||[]).filter(r=>r.status==='baru').length,rq='<button class="btn '+(nr?'btn-soft':'btn-ghost')+'" data-act="req-open">Pesanan masuk'+(nr?' <span class="badge-n">'+nr+'</span>':'')+'</button>';
   return pageHead('Order','Katalog produk',rq+(ed?'<button class="btn btn-ghost" data-act="cat-folders">Kelola kategori</button><button class="btn btn-ghost" data-act="cat-import">Impor daftar</button><button class="btn btn-ghost" data-act="cat-open">Lihat halaman customer</button><button class="btn btn-ghost" data-act="cat-copy">Salin link katalog</button><button class="btn btn-primary" data-act="cat-add">'+ic('plus',16)+' Tambah produk</button>':'<button class="btn btn-ghost" data-act="cat-copy">Salin link katalog</button>'))+
+  (ui.catErr?'<div class="err" role="alert">'+esc(ui.catErr)+'</div>':'')+
+  (can('settings',2)&&digits(db.settings.waOrder).length<8?'<div class="ro-banner">Nomor WhatsApp untuk katalog belum diisi, jadi tombol <b>Tanya harga reseller</b> dan <b>Pesan lewat WhatsApp</b> belum tampil di halaman customer. <button class="linkbtn" data-act="settings">Isi nomor di Pengaturan</button></div>':'')+
   (nr?'<div class="ro-banner">Ada <b>'+nr+'</b> pesanan baru dari katalog. <button class="linkbtn" data-act="req-open">Lihat pesanan masuk</button></div>':'')+
   (ed&&!catData().folders.length?'<div class="ro-banner">Belum ada kategori. <button class="linkbtn" data-act="cat-folders">Buat kategori pertama</button>, misalnya Tas, lalu isi sub-kategorinya (MUVA, Brand lain).</div>':'')+
   '<div id="catchips">'+catChips(false)+'</div><div class="filters"><label class="field grow" for="f-tq">Cari<input id="f-tq" type="search" data-bind="tQ" value="'+esc(ui.tQ)+'" placeholder="Nama, varian, deskripsi, atau kategori"></label>'+sortSel('f-tsort')+'</div><div id="catbar">'+catBar()+'</div><div id="list">'+catalogList()+'</div>';
 }
 const catOpts=(sel,none)=>(none?'<option value="">'+none+'</option>':'')+catTree().map(x=>'<option value="'+esc(x.f.id)+'"'+(x.f.id===sel?' selected':'')+'>'+esc(catPath(x.f.id))+'</option>').join('');
+function varRow(r,old,ph){
+  const img=ph==='DEL'?'':(ph||(old?vImg({id:r.itemId},old):''));
+  return '<div class="vr" data-vid="'+esc(r.id)+'"><label class="vr-ph" for="vf-'+esc(r.id)+'" title="Pilih foto variasi"><span class="vr-img" id="vi-'+esc(r.id)+'">'+(img?'<img src="'+esc(img)+'" alt="Foto variasi">':ic('plus',18))+'</span></label><input id="vf-'+esc(r.id)+'" type="file" accept="image/*" hidden data-vfile="'+esc(r.id)+'">'+
+  '<div class="vr-f"><label class="field" for="vn-'+esc(r.id)+'">Nama variasi<input id="vn-'+esc(r.id)+'" value="'+esc(r.name)+'" maxlength="60" placeholder="Contoh: M, 2 box, Coklat"></label>'+
+  '<label class="field" for="vp-'+esc(r.id)+'">Harga (Rp)<input id="vp-'+esc(r.id)+'" type="text" inputmode="numeric" value="'+esc(r.price)+'" placeholder="Ikut produk"></label>'+
+  '<label class="field" for="vs-'+esc(r.id)+'">Stok<select id="vs-'+esc(r.id)+'"><option value="1"'+(r.stock?' selected':'')+'>Tersedia</option><option value="0"'+(r.stock?'':' selected')+'>Habis</option></select></label></div>'+
+  '<div class="vr-a"><button type="button" class="btn btn-ghost sm" data-act="var-photo-clear" data-v="'+esc(r.id)+'">Hapus foto</button><button type="button" class="btn btn-ghost sm" data-act="var-rm" data-v="'+esc(r.id)+'" aria-label="Hapus variasi '+esc(r.name)+'">'+ic('trash',16)+'</button></div></div>';
+}
+/* simpan isian form sementara supaya tidak hilang saat tampilan modal digambar ulang (ganti foto produk, dll) */
+function catFormKeep(){
+  const g=id=>{const e=document.getElementById(id);return e?e.value:'';},c=id=>{const e=document.getElementById(id);return !!(e&&e.checked);};
+  ui.catForm.keep={name:g('ci-name'),variant:g('ci-var'),price:g('ci-price'),folder:g('ci-folder'),stock:g('ci-stock'),desc:g('ci-desc'),link:g('ci-link'),active:c('ci-active'),promo:c('ci-promo'),trend:c('ci-trend'),rec:c('ci-rec'),vlabel:g('ci-vlabel'),vrows:catVarRead(false).rows};
+}
+/* baca baris variasi dari form. strict=true memeriksa isian dan mengembalikan daftar pesan salah. */
+function catVarRead(strict){
+  const rows=[],errs=[];
+  document.querySelectorAll('#vlist .vr').forEach(el=>{
+    const id=el.dataset.vid,nm=(document.getElementById('vn-'+id).value||'').trim(),pr=(document.getElementById('vp-'+id).value||'').trim(),st=document.getElementById('vs-'+id).value==='1';
+    rows.push({id,name:nm,price:pr,stock:st});
+  });
+  if(strict){
+    const seen={};
+    rows.forEach(r=>{
+      if(!r.name)errs.push('Isi nama untuk setiap variasi, atau hapus baris yang kosong.');
+      else{const k=r.name.toLowerCase();if(seen[k])errs.push('Nama variasi "'+r.name+'" dobel.');seen[k]=1;}
+      if(r.price!==''){const n=num(r.price);if(!(n>=0&&n<=1e9))errs.push('Harga variasi "'+(r.name||'tanpa nama')+'" harus berupa angka Rupiah, atau kosongkan.');}
+    });
+    if(rows.length>40)errs.push('Maksimal 40 variasi per produk.');
+  }
+  return {rows,errs:errs.filter((x,k)=>errs.indexOf(x)===k)};
+}
 function modalCatItem(m){
   const i=m.id?catData().items.find(x=>x.id===m.id):null;if(m.id&&!i)return modalGone();
-  const F0=catNormF(),v=i||{name:'',variant:'',folderId:(F0!=='all'&&F0!=='none'?F0:''),price:'',desc:'',link:'',stock:true,active:true};
+  const F0=catNormF(),K=ui.catForm.keep,dflt={name:'',variant:'',folderId:(F0!=='all'&&F0!=='none'?F0:''),price:'',desc:'',link:'',stock:true,active:true,promo:false,trend:false,rec:false,vlabel:''};
+  const v=K?{name:K.name,variant:K.variant,folderId:K.folder,price:K.price,desc:K.desc,link:K.link,stock:K.stock!=='0',active:K.active,promo:K.promo,trend:K.trend,rec:K.rec,vlabel:K.vlabel}:Object.assign({},dflt,i||{});
+  const rows=K?K.vrows:vList(i||{}).map(x=>({id:x.id,name:x.name,price:x.price==null?'':x.price,stock:x.stock}));
+  const vph=ui.catForm.vph||{};
   const ph=ui.catForm.photo==='DEL'?'':(ui.catForm.photo||(i?catImg(i):''));
   return '<form id="catForm" class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1" novalidate autocomplete="off"><div class="mh"><div><div class="eyebrow">Katalog produk</div><h1 id="mt" class="mt">'+(i?'Ubah produk':'Tambah produk')+'</h1></div>'+closeBtn+'</div><div class="mb"><div id="catErr" class="err" role="alert" hidden></div>'+
   '<div class="pr-photo"><span class="pr-av cat-av">'+(ph?'<img src="'+esc(ph)+'" alt="Foto produk">':bow(30))+'</span><div><div class="qa"><label class="btn btn-soft sm" for="ci-photo" style="cursor:pointer">'+(ph?'Ganti foto':'Pilih foto')+'</label>'+(ph?'<button type="button" class="btn btn-ghost sm" data-act="cat-photo-clear">Hapus foto</button>':'')+'</div><input id="ci-photo" type="file" accept="image/*" hidden><p class="hint" style="margin-top:6px">Foto otomatis dikecilkan.</p></div></div>'+
   '<label class="field" for="ci-name">Nama produk<input id="ci-name" value="'+esc(v.name)+'" maxlength="120"></label>'+
-  '<div class="row2"><label class="field" for="ci-var">Varian, warna, ukuran<input id="ci-var" value="'+esc(v.variant)+'" maxlength="120"></label><label class="field" for="ci-price">Harga (Rp)<input id="ci-price" type="text" inputmode="numeric" value="'+esc(v.price)+'"></label></div>'+
+  '<div class="row2"><label class="field" for="ci-var">Catatan varian (opsional)<input id="ci-var" value="'+esc(v.variant)+'" maxlength="120" placeholder="Contoh: warna hitam"></label><label class="field" for="ci-price">Harga (Rp)<input id="ci-price" type="text" inputmode="numeric" value="'+esc(v.price)+'"></label></div>'+
   '<div class="row2"><label class="field" for="ci-folder">Kategori<select id="ci-folder"><option value="">Tanpa kategori</option>'+catOpts(v.folderId)+'</select></label><label class="field" for="ci-stock">Ketersediaan<select id="ci-stock"><option value="1"'+(v.stock?' selected':'')+'>Tersedia</option><option value="0"'+(v.stock?'':' selected')+'>Habis</option></select></label></div>'+
+  '<div class="vsec"><div class="fold-t">Variasi produk (opsional)</div><p class="hint">Untuk ukuran (S, M, L), isi per box (1 box, 2 box, 3 box), paket, atau rasa. Customer memilih variasinya saat memasukkan ke keranjang. Harga variasi boleh dikosongkan, artinya sama dengan harga produk di atas. Foto variasi juga opsional, misalnya foto tiap rasa.</p>'+
+  '<label class="field" for="ci-vlabel">Jenis variasi<input id="ci-vlabel" value="'+esc(v.vlabel||'')+'" maxlength="30" placeholder="Contoh: Ukuran, Rasa, Paket"></label>'+
+  '<div id="vlist">'+rows.map(r=>varRow(Object.assign({itemId:i?i.id:''},r),i?vList(i).find(x=>x.id===r.id):null,vph[r.id])).join('')+'</div>'+
+  '<div class="vadd"><button type="button" class="btn btn-soft sm" data-act="var-add">'+ic('plus',16)+' Tambah variasi</button><div class="vbulk"><input id="ci-vbulk" aria-label="Tambah beberapa variasi sekaligus" placeholder="Atau ketik beberapa sekaligus: S, M, L, XL"><button type="button" class="btn btn-ghost sm" data-act="var-bulk">Tambahkan</button></div></div></div>'+
+  '<div class="vsec"><div class="fold-t">Label di halaman customer</div><div class="lblrow">'+FLAGS.map(f=>'<label class="check" for="ci-'+f[0]+'"><input id="ci-'+f[0]+'" type="checkbox" '+(v[f[0]]?'checked':'')+'> '+f[1]+'</label>').join('')+'</div><p class="hint">Promo dan Trend tampil di bagian atas beranda katalog. Recommended tampil paling depan di kategorinya.</p></div>'+
   '<label class="field" for="ci-desc">Deskripsi (tampil di katalog)<textarea id="ci-desc" maxlength="1000">'+esc(v.desc||'')+'</textarea></label>'+
   '<label class="field" for="ci-link">Link toko asal (hanya terlihat admin)<input id="ci-link" value="'+esc(v.link||'')+'" placeholder="https://..."></label>'+
   '<label class="check" for="ci-active"><input id="ci-active" type="checkbox" '+(v.active?'checked':'')+'> Tampilkan di halaman katalog customer</label></div>'+
@@ -1224,13 +1282,21 @@ function saveCatItem(){
   if(!name)errs.push('Isi nama produk.');
   if(!($('#ci-price').value.trim()!==''&&pr>=0&&pr<=1e9))errs.push('Harga harus berupa angka Rupiah.');
   if(link&&!/^https:\/\//i.test(link))errs.push('Link toko harus diawali https://');
+  const vr=catVarRead(true);vr.errs.forEach(e=>errs.push(e));
   if(errs.length){showErr(errs,'#catErr');return;}
   const C=catData();let it=m.id?C.items.find(x=>x.id===m.id):null;
   if(!it){it={id:uid(),created:new Date().toISOString()};C.items.push(it);}
-  Object.assign(it,{name,variant:$('#ci-var').value.trim(),folderId:$('#ci-folder').value,price:Math.round(pr),desc:$('#ci-desc').value.trim(),link,stock:$('#ci-stock').value==='1',active:$('#ci-active').checked});
+  const vph=ui.catForm.vph||{},oldV=vList(it),vphotos={},vdel=[];
+  const vars=vr.rows.map(r=>{
+    const o=oldV.find(x=>x.id===r.id)||{},v={id:r.id,name:r.name,price:r.price===''?null:Math.round(num(r.price)),stock:r.stock,pv:o.pv||0,photo:o.photo||''};
+    if(vph[r.id]==='DEL'){if(v.pv||v.photo)vdel.push(r.id);v.photo='';v.pv=0;}
+    else if(vph[r.id]){v.photo=vph[r.id];vphotos[r.id]=vph[r.id];}
+    return v;
+  });
+  Object.assign(it,{name,variant:$('#ci-var').value.trim(),folderId:$('#ci-folder').value,price:Math.round(pr),desc:$('#ci-desc').value.trim(),link,stock:$('#ci-stock').value==='1',active:$('#ci-active').checked,promo:$('#ci-promo').checked,trend:$('#ci-trend').checked,rec:$('#ci-rec').checked,vlabel:vars.length?$('#ci-vlabel').value.trim():'',vars});
   const ph=ui.catForm.photo;let up=null,del=false;
   if(ph==='DEL'){it.photo='';it.pv=0;del=true;}else if(ph){it.photo=ph;up=ph;}
-  catPush({a:'item-save',item:it,photo:up,photoDel:del});
+  catPush({a:'item-save',item:it,photo:up,photoDel:del,vphotos,vphotoDel:vdel});
   saveDB();ui.modal=null;ui.catForm={photo:null};toast('Produk disimpan');refresh();
 }
 /* ---------- kelola kategori (pohon) ---------- */
@@ -1340,30 +1406,61 @@ function runImport(){
   toast(made.length+' produk diimpor ke '+catPath(s.folder)+(p.dup.length?'. '+p.dup.length+' dilewati karena sudah ada.':''));refresh();
 }
 /* ---------- halaman customer (gaya marketplace) ---------- */
-function cartItems(){return Object.keys(ui.cart).map(id=>({i:catData().items.find(x=>x.id===id),q:ui.cart[id]})).filter(x=>x.i&&x.i.active&&x.q>0&&x.i.stock);}
+function cartItems(){
+  const out=[];
+  Object.keys(ui.cart).forEach(key=>{
+    const p=key.split('~'),i=catData().items.find(x=>x.id===p[0]),q=ui.cart[key];
+    if(!i||!i.active||!i.stock||!(q>0))return;
+    let v=null;
+    if(vList(i).length){v=vList(i).find(y=>y.id===p[1]);if(!v||!v.stock)return;}else if(p[1])return;
+    out.push({key,i,v,q,price:vPrice(i,v),label:vLabel(i,v)});
+  });
+  return out;
+}
 function cartText(){
   const L=cartItems();let t=0;
-  const lines=L.map((x,n)=>{const sub=x.i.price*x.q;t+=sub;return (n+1)+'. '+x.i.name+(x.i.variant?' ('+x.i.variant+')':'')+' x'+x.q+' = '+fmtRp(sub);});
+  const lines=L.map((x,n)=>{const sub=x.price*x.q;t+=sub;return (n+1)+'. '+x.i.name+(x.label?' ('+x.label+')':'')+' x'+x.q+' = '+fmtRp(sub);});
   return 'Halo bawain_pls, aku mau pesan dari katalog:\n'+lines.join('\n')+'\nTotal produk: '+fmtRp(t)+'\n\nNama:\nAlamat pengiriman:';
 }
 const KAT_NOTE='Harga produk sudah termasuk fee dan pajak (all in) hingga tiba di Indonesia. Mohon konfirmasi kembali kepada admin melalui WhatsApp sebelum melakukan pembayaran.';
-function catCtl(i,big){
-  const q=ui.cart[i.id]||0,sz=big?'':' sm';
-  if(!i.stock)return '<button type="button" class="btn btn-ghost'+sz+' pc-add" disabled>Habis</button>';
-  return q?'<div class="cat-qty"><button type="button" class="btn btn-ghost'+sz+'" data-act="cart-dec" data-id="'+esc(i.id)+'" aria-label="Kurangi '+esc(i.name)+'">−</button><b class="num" aria-live="polite">'+q+'</b><button type="button" class="btn btn-soft'+sz+'" data-act="cart-inc" data-id="'+esc(i.id)+'" aria-label="Tambah '+esc(i.name)+'">+</button></div>'
-    :'<button type="button" class="btn btn-soft'+sz+' pc-add" data-act="cart-inc" data-id="'+esc(i.id)+'" aria-label="Masukkan '+esc(i.name)+' ke keranjang">'+ic('plus',16)+' Keranjang</button>';
+function ctlHtml(key,name,stock,big){
+  const q=ui.cart[key]||0,sz=big?'':' sm',k=esc(key),n=esc(name);
+  if(!stock)return '<button type="button" class="btn btn-ghost'+sz+' pc-add" disabled>Habis</button>';
+  return q?'<div class="cat-qty"><button type="button" class="btn btn-ghost'+sz+'" data-act="cart-dec" data-id="'+k+'" aria-label="Kurangi '+n+'">−</button><b class="num" aria-live="polite">'+q+'</b><button type="button" class="btn btn-soft'+sz+'" data-act="cart-inc" data-id="'+k+'" aria-label="Tambah '+n+'">+</button></div>'
+    :'<button type="button" class="btn btn-soft'+sz+' pc-add" data-act="cart-inc" data-id="'+k+'" aria-label="Masukkan '+n+' ke keranjang">'+ic('plus',16)+' Keranjang</button>';
 }
+const catCtl=(i,big)=>ctlHtml(i.id,i.name,iStock(i),big);
+const varCtl=(i,v)=>ctlHtml(i.id+'~'+v.id,i.name+' '+v.name,!!(i.stock&&v.stock),false);
 function katCard(i,showPath){
-  const f=catFolder(i.folderId),idq=esc(i.id);
-  return '<article class="pc'+(i.stock?'':' sold')+'"><button type="button" class="pc-img" data-act="prod-open" data-id="'+idq+'" aria-label="Lihat '+esc(i.name)+'">'+catThumb(i)+(i.stock?'':'<span class="pc-sold">Habis</span>')+'</button><div class="pc-body"><button type="button" class="pc-name" data-act="prod-open" data-id="'+idq+'">'+esc(i.name)+'</button>'+(i.variant?'<div class="pc-var">'+esc(i.variant)+'</div>':'')+(showPath&&f?'<div class="pc-path">'+esc(catPath(f.id))+'</div>':'')+'<div class="pc-price num">'+fmtRp(i.price)+'</div><div class="pc-ctl" data-ctl="'+idq+'">'+catCtl(i)+'</div></div></article>';
+  const f=catFolder(i.folderId),idq=esc(i.id),st=iStock(i),nv=vList(i).length;
+  return '<article class="pc'+(st?'':' sold')+'"><button type="button" class="pc-img" data-act="prod-open" data-id="'+idq+'" aria-label="Lihat '+esc(i.name)+'">'+catThumb(i)+tagsHtml(i)+(st?'':'<span class="pc-sold">Habis</span>')+'</button><div class="pc-body"><button type="button" class="pc-name" data-act="prod-open" data-id="'+idq+'">'+esc(i.name)+'</button>'+(i.variant&&!nv?'<div class="pc-var">'+esc(i.variant)+'</div>':'')+(nv?'<div class="pc-var">'+nv+' '+esc(vWord(i))+'</div>':'')+(showPath&&f?'<div class="pc-path">'+esc(catPath(f.id))+'</div>':'')+'<div class="pc-price num">'+kPrice(i)+'</div>'+
+    (nv?'<div class="pc-ctl">'+(st?'<button type="button" class="btn btn-soft sm pc-add" data-act="prod-open" data-id="'+idq+'">Pilih '+esc(vWord(i))+'</button>':'<button type="button" class="btn btn-ghost sm pc-add" disabled>Habis</button>')+'</div>':'<div class="pc-ctl" data-ctl="'+idq+'">'+catCtl(i)+'</div>')+'</div></article>';
 }
-function katSec(key,title,L,go){
-  const top=catSortBy(L.slice(),'grp',true).slice(0,10);
-  return '<section class="mk-sec"><div class="mk-sh"><h2>'+esc(title)+'</h2>'+(go?'<button type="button" class="linkbtn" data-act="cat-folder" data-f="'+esc(go)+'">Lihat semua ('+L.length+') ›</button>':'')+'</div><div class="pc-rowwrap"><button type="button" class="row-nav prev" data-act="row-go" data-r="'+esc(key)+'" data-d="-1" aria-label="Geser ke kiri">‹</button><div class="pc-row" id="row-'+esc(key)+'" tabindex="0" role="list" aria-label="'+esc(title)+'">'+top.map(i=>katCard(i,false)).join('')+'</div><button type="button" class="row-nav next" data-act="row-go" data-r="'+esc(key)+'" data-d="1" aria-label="Geser ke kanan">›</button></div></section>';
+const byNew=(a,b)=>(a.created||'')<(b.created||'')?1:(a.created||'')>(b.created||'')?-1:0;
+/* go: id kategori, atau "flag:promo" untuk melihat semua produk berlabel. keep: pakai urutan L apa adanya */
+function katSec(key,title,L,go,keep){
+  let top=keep?L.slice(0,10):catSortBy(L.slice(),'grp',true);
+  if(!keep)top=top.filter(i=>i.rec).concat(top.filter(i=>!i.rec));
+  top=top.slice(0,10);
+  const all=go?(go.indexOf('flag:')===0?'<button type="button" class="linkbtn" data-act="cat-flag" data-k="'+esc(go.slice(5))+'">Lihat semua ('+L.length+') ›</button>':'<button type="button" class="linkbtn" data-act="cat-folder" data-f="'+esc(go)+'">Lihat semua ('+L.length+') ›</button>'):'';
+  return '<section class="mk-sec"><div class="mk-sh"><h2>'+esc(title)+'</h2>'+all+'</div><div class="pc-rowwrap"><button type="button" class="row-nav prev" data-act="row-go" data-r="'+esc(key)+'" data-d="-1" aria-label="Geser ke kiri">‹</button><div class="pc-row" id="row-'+esc(key)+'" tabindex="0" role="list" aria-label="'+esc(title)+'">'+top.map(i=>katCard(i,false)).join('')+'</div><button type="button" class="row-nav next" data-act="row-go" data-r="'+esc(key)+'" data-d="1" aria-label="Geser ke kanan">›</button></div></section>';
+}
+/* ajakan untuk reseller: teks + tombol WhatsApp langsung menanyakan harga reseller */
+function resellerBox(compact){
+  const wa=db.settings.waOrder,ok=digits(wa).length>=8;
+  return '<section class="mk-reseller'+(compact?' sm':'')+'" aria-label="Harga reseller"><div class="rs-t"><b>Special Price for reseller</b><span>Contact admin via WhatsApp</span></div>'+(ok?'<a class="btn btn-primary" href="'+esc(waLink(wa,RESELLER_MSG))+'" target="_blank" rel="noopener">'+ic('chat',16)+' Tanya harga reseller</a>':'')+'</section>';
+}
+function quickChips(){
+  const act=catData().items.filter(i=>i.active),fl=ui.tFlag,c=FLAGS.filter(f=>act.some(i=>i[f[0]]));
+  if(!c.length)return '';
+  return '<div class="mk-quick" role="group" aria-label="Pilihan cepat">'+c.map(f=>'<button type="button" class="chip'+(fl===f[0]?' on':'')+'" data-act="cat-flag" data-k="'+f[0]+'" aria-pressed="'+(fl===f[0]?'true':'false')+'">'+f[1]+' ('+act.filter(i=>i[f[0]]).length+')</button>').join('')+'</div>';
 }
 function katHome(act){
-  let h='<div class="mk-how"><div><i>1</i><b>Pilih produk</b><span>Cari lewat kategori di kiri atau kolom pencarian.</span></div><div><i>2</i><b>Masukkan keranjang</b><span>Tekan Keranjang di produk yang kamu mau.</span></div><div><i>3</i><b>Kirim pesanan</b><span>Admin mengonfirmasi pesanan melalui WhatsApp sebelum pembayaran.</span></div></div>';
-  if(act.length>8){const nw=act.filter(i=>i.stock).sort((a,b)=>(a.created||'')<(b.created||'')?1:(a.created||'')>(b.created||'')?-1:0).slice(0,10);if(nw.length)h+=katSec('baru','Baru ditambahkan',nw,'');}
+  let h=resellerBox(false)+quickChips();
+  const ok=act.filter(iStock);
+  [['promo','Promo'],['trend','Sedang trend']].forEach(f=>{const L=ok.filter(i=>i[f[0]]).sort(byNew);if(L.length)h+=katSec(f[0],f[1],L,'flag:'+f[0],true);});
+  h+='<div class="mk-how"><div><i>1</i><b>Pilih produk</b><span>Cari lewat kategori di kiri atau kolom pencarian.</span></div><div><i>2</i><b>Masukkan keranjang</b><span>Pilih variasi bila ada, lalu tekan Keranjang.</span></div><div><i>3</i><b>Kirim pesanan</b><span>Admin mengonfirmasi pesanan melalui WhatsApp sebelum pembayaran.</span></div></div>';
+  if(act.length>8){const nw=ok.slice().sort(byNew).slice(0,10);if(nw.length)h+=katSec('baru','Baru ditambahkan',nw,'',true);}
   catKids('').forEach(f=>{const ids=catIds(f.id),L=act.filter(i=>ids.indexOf(i.folderId)>=0);if(L.length)h+=katSec('k-'+f.id,f.name,L,f.id);});
   const un=act.filter(i=>!catFolder(i.folderId));if(un.length)h+=katSec('lain','Lainnya',un,'none');
   return h;
@@ -1371,11 +1468,13 @@ function katHome(act){
 function katView(){
   const q=(ui.tQ||'').trim(),F=catNormF(),L=catFilter(catData().items,true);let h='';
   if(q)h+='<div class="mk-bc"><span>Hasil pencarian untuk “<b>'+esc(q)+'</b>”</span><button type="button" class="linkbtn" data-act="cat-folder" data-f="all">Hapus pencarian</button></div>';
+  else if(ui.tFlag)h+=quickChips()+'<div class="mk-bc"><button type="button" data-act="cat-folder" data-f="all">Semua produk</button><span aria-hidden="true">›</span><b>'+esc(FSEC[ui.tFlag])+'</b></div>';
   else{
     const arr=catPathArr(F);
     h+='<div class="mk-bc"><button type="button" data-act="cat-folder" data-f="all">Semua produk</button>'+(F==='none'?'<span aria-hidden="true">›</span><b>Lainnya</b>':arr.map((f,k)=>'<span aria-hidden="true">›</span>'+(k===arr.length-1?'<b>'+esc(f.name)+'</b>':'<button type="button" data-act="cat-folder" data-f="'+esc(f.id)+'">'+esc(f.name)+'</button>')).join(''))+'</div>'+catRows(true);
   }
   if(!L.length)return h+empty('Belum ada produk di sini','Coba kategori lain atau kata kunci lain.','Lihat semua produk','cat-folder','data-f="all"');
+  if(!q&&!ui.tFlag&&F!=='all'&&F!=='none'){const ids=catIds(F),R=catData().items.filter(i=>i.active&&i.rec&&iStock(i)&&ids.indexOf(i.folderId)>=0).sort(byNew);if(R.length&&R.length<L.length)h+=katSec('rec-'+F,'Recommended di '+catFolder(F).name,R,'',true);}
   h+='<div class="mk-tools"><span class="muted"><b>'+L.length+'</b> produk</span>'+sortSel('f-tsort')+'</div>';
   const pg=paged(L,'t'),grouped=!q&&(ui.tSort||'grp')==='grp'&&F!=='none'&&L.some(i=>i.folderId!==L[0].folderId);
   if(!grouped)return h+'<div class="pc-grid">'+pg.rows.map(i=>katCard(i,!!q)).join('')+'</div>'+pager('t',pg);
@@ -1388,12 +1487,13 @@ function katalogList(){
   const act=catData().items.filter(i=>i.active),wa=db.settings.waOrder;
   if(!act.length)return empty('Katalog segera hadir','Produk sedang kami siapkan. Silakan cek lagi nanti'+(digits(wa).length>=8?' atau tanya langsung lewat WhatsApp.':'.'),'','');
   catNormF();
-  return (ui.tF==='all'&&!(ui.tQ||'').trim())?katHome(act):katView();
+  return (ui.tF==='all'&&!(ui.tQ||'').trim()&&!ui.tFlag)?katHome(act):katView()+resellerBox(true);
 }
 function catSide(){
-  if(!catData().items.some(i=>i.active))return '';
-  const F=catNormF(),q=(ui.tQ||'').trim(),path=(F==='all'||F==='none')?[]:catPathArr(F).map(f=>f.id);
-  const on=id=>!q&&(id==='all'?F==='all':id==='none'?F==='none':path[0]===id);
+  const act=catData().items.filter(i=>i.active);
+  if(!act.length)return '';
+  const F=catNormF(),q=(ui.tQ||'').trim(),fl=ui.tFlag,path=(F==='all'||F==='none')?[]:catPathArr(F).map(f=>f.id);
+  const on=id=>!q&&!fl&&(id==='all'?F==='all':id==='none'?F==='none':path[0]===id);
   const b=(id,label,n)=>'<button type="button" class="mk-cat'+(on(id)?' on':'')+'" data-act="cat-folder" data-f="'+esc(id)+'"'+(on(id)?' aria-current="true"':'')+'><span>'+esc(label)+'</span><small>'+n+'</small></button>';
   let h=b('all','Semua produk',catCount('all',true));
   catKids('').forEach(f=>{const n=catCount(f.id,true);if(n)h+=b(f.id,f.name,n);});
@@ -1403,7 +1503,7 @@ function catSide(){
 function catCartCount(){const n=cartItems().reduce((s,x)=>s+x.q,0);return ic('cart',22)+(n?'<span class="badge-n">'+n+'</span>':'');}
 function cartBar(){
   const L=cartItems();if(!L.length)return '';
-  const n=L.reduce((s,x)=>s+x.q,0),t=L.reduce((s,x)=>s+x.q*x.i.price,0);
+  const n=L.reduce((s,x)=>s+x.q,0),t=L.reduce((s,x)=>s+x.q*x.price,0);
   return '<div class="cart-bar"><div><b>'+n+' produk</b> · <span class="num">'+fmtRp(t)+'</span><div class="sub">Sudah termasuk fee dan pajak (all in).</div></div><button type="button" class="btn btn-primary" data-act="cart-open">'+ic('cart',16)+' Lihat keranjang</button></div>';
 }
 function pageKatalog(){
@@ -1419,32 +1519,39 @@ function catRefresh(){
   refreshList();
 }
 /* tombol keranjang diperbarui di tempat supaya baris produk tidak melompat ke awal */
-function catCartRefresh(id,act){
-  const it=catData().items.find(x=>x.id===id);
-  if(it)document.querySelectorAll('[data-ctl="'+id+'"]').forEach(el=>{el.innerHTML=catCtl(it,el.classList.contains('pd-ctl'));});
+function catCartRefresh(key,act){
+  const p=key.split('~'),it=catData().items.find(x=>x.id===p[0]),v=it&&p[1]?vList(it).find(y=>y.id===p[1]):null;
+  if(it)document.querySelectorAll('[data-ctl="'+key+'"]').forEach(el=>{el.innerHTML=v?varCtl(it,v):catCtl(it,el.classList.contains('pd-ctl'));});
   const cb=$('#cartbar');if(cb)cb.innerHTML=cartBar();
   const cc=$('#cartcount');if(cc)cc.innerHTML=catCartCount();
   if(ui.modal&&ui.modal.type==='catcart')renderModal();
   const root=ui.modal?'#modalRoot ':'';
-  const b=document.querySelector(root+'[data-act="'+act+'"][data-id="'+id+'"]')||document.querySelector(root+'[data-act="cart-inc"][data-id="'+id+'"]');
+  const b=document.querySelector(root+'[data-act="'+act+'"][data-id="'+key+'"]')||document.querySelector(root+'[data-act="cart-inc"][data-id="'+key+'"]');
   if(b)b.focus({preventScroll:true});
 }
-function cartAct(act,id){
-  const it=catData().items.find(x=>x.id===id);if(!it)return;
-  if(act==='cart-inc'){if(!it.stock||!it.active)return;ui.cart[id]=Math.min(99,(ui.cart[id]||0)+1);}
-  else if(act==='cart-dec'){ui.cart[id]=Math.max(0,(ui.cart[id]||0)-1);if(!ui.cart[id])delete ui.cart[id];}
-  else delete ui.cart[id];
-  catCartRefresh(id,act);
+function cartAct(act,key){
+  const p=key.split('~'),it=catData().items.find(x=>x.id===p[0]);if(!it)return;
+  if(act==='cart-inc'){
+    if(!it.stock||!it.active)return;
+    if(vList(it).length){const v=vList(it).find(y=>y.id===p[1]);if(!v||!v.stock)return;}else if(p[1])return;
+    ui.cart[key]=Math.min(99,(ui.cart[key]||0)+1);
+  }
+  else if(act==='cart-dec'){ui.cart[key]=Math.max(0,(ui.cart[key]||0)-1);if(!ui.cart[key])delete ui.cart[key];}
+  else delete ui.cart[key];
+  catCartRefresh(key,act);
 }
 function modalCatProd(m){
   const i=catData().items.find(x=>x.id===m.id);if(!i)return modalGone();
-  const f=catFolder(i.folderId);
-  return '<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1"><div class="mh"><div><div class="eyebrow">'+(f?esc(catPath(f.id)):'Produk')+'</div><h1 id="mt" class="mt">'+esc(i.name)+'</h1></div>'+closeBtn+'</div><div class="mb"><div class="pd"><div class="pd-img">'+catThumb(i)+'</div><div class="pd-info">'+(i.variant?'<div class="pd-var">'+esc(i.variant)+'</div>':'')+'<div class="pd-price num">'+fmtRp(i.price)+'</div>'+(i.desc?'<p class="pd-desc">'+esc(i.desc)+'</p>':'')+(i.stock?'':'<div class="qa">'+pill('Habis','warn')+'</div>')+'<div class="pc-ctl pd-ctl" data-ctl="'+esc(i.id)+'">'+catCtl(i,true)+'</div><p class="hint">'+KAT_NOTE+'</p></div></div></div></div>';
+  const f=catFolder(i.folderId),vs=vList(i),sel=vs.find(v=>v.id===ui.pdv),img=(sel&&vImg(i,sel))||catImg(i);
+  const rows=vs.length?'<div class="vpick"><div class="vpick-t">Pilih '+esc(vWord(i))+'</div>'+vs.map(v=>{const ok=i.stock&&v.stock;
+    return '<div class="vrow'+(ok?'':' sold')+(ui.pdv===v.id?' on':'')+'"><button type="button" class="vthumb" data-act="var-view" data-id="'+esc(i.id)+'" data-v="'+esc(v.id)+'" aria-label="Lihat foto '+esc(v.name)+'">'+imgTag(vImg(i,v),'',20)+'</button><div class="vinfo"><b>'+esc(v.name)+'</b><span class="num">'+fmtRp(vPrice(i,v))+'</span></div><div class="pc-ctl vr-ctl" data-ctl="'+esc(i.id+'~'+v.id)+'">'+varCtl(i,v)+'</div></div>';}).join('')+'</div>':'';
+  return '<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1"><div class="mh"><div><div class="eyebrow">'+(f?esc(catPath(f.id)):'Produk')+'</div><h1 id="mt" class="mt">'+esc(i.name)+'</h1></div>'+closeBtn+'</div><div class="mb"><div class="pd"><div class="pd-img" id="pd-img">'+imgTag(img,i.name)+'</div><div class="pd-info">'+tagsHtml(i).replace('pc-tags','pd-tags')+(i.variant?'<div class="pd-var">'+esc(i.variant)+'</div>':'')+'<div class="pd-price num">'+kPrice(i)+'</div>'+(i.desc?'<p class="pd-desc">'+esc(i.desc)+'</p>':'')+(iStock(i)?'':'<div class="qa">'+pill('Habis','warn')+'</div>')+
+    (vs.length?rows:'<div class="pc-ctl pd-ctl" data-ctl="'+esc(i.id)+'">'+catCtl(i,true)+'</div>')+'<p class="hint">'+KAT_NOTE+'</p></div></div></div>'+(vs.length?'<div class="mf"><div class="grp"></div><div class="grp"><button type="button" class="btn btn-primary" data-act="close-modal">Selesai</button></div></div>':'')+'</div>';
 }
 function modalCatCart(){
-  const L=cartItems(),t=L.reduce((s,x)=>s+x.q*x.i.price,0),wa=db.settings.waOrder;
+  const L=cartItems(),t=L.reduce((s,x)=>s+x.q*x.price,0),wa=db.settings.waOrder;
   return '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1"><div class="mh"><div><div class="eyebrow">Keranjang</div><h1 id="mt" class="mt">Keranjang belanja</h1></div>'+closeBtn+'</div><div class="mb">'+
-  (L.length?L.map(x=>'<div class="cl"><div class="cl-img">'+catThumb(x.i)+'</div><div class="cl-info"><div class="cl-name">'+esc(x.i.name)+'</div>'+(x.i.variant?'<div class="sub">'+esc(x.i.variant)+'</div>':'')+'<div class="num sub">'+fmtRp(x.i.price)+'</div><button type="button" class="linkbtn" data-act="cart-rm" data-id="'+esc(x.i.id)+'">Hapus</button></div><div class="cl-ctl"><div class="cat-qty"><button type="button" class="btn btn-ghost sm" data-act="cart-dec" data-id="'+esc(x.i.id)+'" aria-label="Kurangi '+esc(x.i.name)+'">−</button><b class="num">'+x.q+'</b><button type="button" class="btn btn-soft sm" data-act="cart-inc" data-id="'+esc(x.i.id)+'" aria-label="Tambah '+esc(x.i.name)+'">+</button></div><b class="num">'+fmtRp(x.q*x.i.price)+'</b></div></div>').join('')+'<div class="rowline cl-total"><b>Total produk</b><b class="num">'+fmtRp(t)+'</b></div><p class="hint">'+KAT_NOTE+'</p>':empty('Keranjang masih kosong','Pilih produk yang kamu mau, lalu tekan Keranjang.','',''))+'</div>'+
+  (L.length?L.map(x=>'<div class="cl"><div class="cl-img">'+imgTag((x.v&&vImg(x.i,x.v))||catImg(x.i),x.i.name)+'</div><div class="cl-info"><div class="cl-name">'+esc(x.i.name)+'</div>'+(x.label?'<div class="sub">'+esc(x.label)+'</div>':'')+'<div class="num sub">'+fmtRp(x.price)+'</div><button type="button" class="linkbtn" data-act="cart-rm" data-id="'+esc(x.key)+'">Hapus</button></div><div class="cl-ctl"><div class="cat-qty"><button type="button" class="btn btn-ghost sm" data-act="cart-dec" data-id="'+esc(x.key)+'" aria-label="Kurangi '+esc(x.i.name+' '+x.label)+'">−</button><b class="num">'+x.q+'</b><button type="button" class="btn btn-soft sm" data-act="cart-inc" data-id="'+esc(x.key)+'" aria-label="Tambah '+esc(x.i.name+' '+x.label)+'">+</button></div><b class="num">'+fmtRp(x.q*x.price)+'</b></div></div>').join('')+'<div class="rowline cl-total"><b>Total produk</b><b class="num">'+fmtRp(t)+'</b></div><p class="hint">'+KAT_NOTE+'</p>':empty('Keranjang masih kosong','Pilih produk yang kamu mau, lalu tekan Keranjang.','',''))+'</div>'+
   '<div class="mf"><div class="grp"><button type="button" class="btn btn-ghost" data-act="close-modal">Lanjut belanja</button></div><div class="grp">'+(L.length?(digits(wa).length>=8?'<a class="btn btn-ghost" href="'+esc(waLink(wa,cartText()))+'" target="_blank" rel="noopener">Pesan lewat WhatsApp</a>':'')+'<button type="button" class="btn btn-primary" data-act="cart-send">Kirim pesanan</button>':'')+'</div></div></div>';
 }
 function catResize(file,max){
@@ -1463,9 +1570,9 @@ async function catSubmit(p){
   catch(e){return{ok:false,error:'Koneksi bermasalah. Coba lagi.'};}
 }
 function modalCatSend(m){
-  const L=cartItems(),t=L.reduce((s,x)=>s+x.q*x.i.price,0),f=ui.sendForm||{};
+  const L=cartItems(),t=L.reduce((s,x)=>s+x.q*x.price,0),f=ui.sendForm||{};
   return '<form id="sendForm" class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1" novalidate autocomplete="on"><div class="mh"><div><div class="eyebrow">Keranjang</div><h1 id="mt" class="mt">Kirim pesanan</h1></div>'+closeBtn+'</div><div class="mb"><div id="sendErr" class="err" role="alert" hidden></div>'+
-  '<div class="card pad" style="margin-bottom:12px">'+L.map(x=>'<div class="rowline"><span>'+esc(x.i.name)+(x.i.variant?' ('+esc(x.i.variant)+')':'')+' × '+x.q+'</span><span class="num">'+fmtRp(x.q*x.i.price)+'</span></div>').join('')+'<div class="rowline"><b>Total produk</b><b class="num">'+fmtRp(t)+'</b></div></div>'+
+  '<div class="card pad" style="margin-bottom:12px">'+L.map(x=>'<div class="rowline"><span>'+esc(x.i.name)+(x.label?' ('+esc(x.label)+')':'')+' × '+x.q+'</span><span class="num">'+fmtRp(x.q*x.price)+'</span></div>').join('')+'<div class="rowline"><b>Total produk</b><b class="num">'+fmtRp(t)+'</b></div></div>'+
   '<label class="field" for="sf-name">Nama<input id="sf-name" name="name" autocomplete="name" maxlength="80" value="'+esc(f.name||'')+'"></label>'+
   '<label class="field" for="sf-wa">Nomor WhatsApp<input id="sf-wa" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08xxxxxxxxxx" value="'+esc(f.wa||'')+'"></label>'+
   '<label class="field" for="sf-addr">Alamat pengiriman (boleh diisi nanti)<textarea id="sf-addr" maxlength="400">'+esc(f.address||'')+'</textarea></label>'+
@@ -1484,7 +1591,7 @@ async function sendCart(){
   if(wa.length<9||wa.length>15)errs.push('Isi nomor WhatsApp yang benar (9 sampai 15 angka).');
   if(errs.length){showErr(errs,'#sendErr');return;}
   const b=$('#sf-go');if(b){b.disabled=true;b.textContent='Mengirim...';}
-  const r=await catSubmit({name,wa,address:$('#sf-addr').value.trim(),note:$('#sf-note').value.trim(),items:L.map(x=>({id:x.i.id,q:x.q}))});
+  const r=await catSubmit({name,wa,address:$('#sf-addr').value.trim(),note:$('#sf-note').value.trim(),items:L.map(x=>({id:x.i.id,v:x.v?x.v.id:'',q:x.q}))});
   if(!r.ok){if(b){b.disabled=false;b.textContent='Kirim pesanan';}showErr([r.error||'Pesanan belum terkirim. Coba lagi.'],'#sendErr');return;}
   ui.cart={};ui.sendForm=null;ui.modal={type:'catsent'};catRefresh();renderModal();
 }
@@ -1874,8 +1981,18 @@ document.addEventListener('click',e=>{
       const np=db.payments.filter(p=>p.orderId===o.id).length,nk=db.packages.filter(k=>k.items.some(i=>i.orderId===o.id)).length;
       askConfirm({title:'Hapus '+o.id+' permanen?',body:o.id+' ('+custName(o.customerId)+') beserta barang, '+np+' catatan pembayaran, riwayat, review, dan '+nk+' paket yang terkait akan dihapus. Laporan keuangan ikut berubah. Tindakan ini tidak bisa dibatalkan. Kalau hanya ingin membatalkan tagihan, pakai Batalkan order.',ok:'Ya, hapus permanen',danger:true},()=>{purgeOrder(o.id);logEvt(o.id+' dihapus permanen');saveDB();ui.modal=null;toast('Order dihapus');refresh();},{type:'order',id:o.id});break;}
     case 'add-item':{const at=d.after!==undefined?+d.after+1:draft.items.length;draft.items.splice(at,0,newItem(at>0?draft.items[at-1].cur:''));$('#items').innerHTML=draft.items.map(itemRow).join('');updateSum();const nf=document.querySelector('#items [data-item="name"][data-i="'+at+'"]');if(nf){nf.focus({preventScroll:true});nf.scrollIntoView({block:'center',behavior:'smooth'});}break;}
-    case 'cat-folder':ui.tF=d.f;ui.tPage=1;if(ui.page==='katalog'){ui.tQ='';const si=$('#f-tq');if(si)si.value='';}catRefresh();if(ui.page==='katalog')window.scrollTo({top:0,behavior:'smooth'});break;
-    case 'prod-open':ui.modal={type:'katprod',id:d.id};renderModal();break;
+    case 'cat-folder':ui.tF=d.f;ui.tFlag='';ui.tPage=1;if(ui.page==='katalog'){ui.tQ='';const si=$('#f-tq');if(si)si.value='';}catRefresh();if(ui.page==='katalog')window.scrollTo({top:0,behavior:'smooth'});break;
+    case 'cat-flag':ui.tFlag=d.k;ui.tF='all';ui.tQ='';ui.tPage=1;{const si=$('#f-tq');if(si)si.value='';}catRefresh();window.scrollTo({top:0,behavior:'smooth'});break;
+    case 'prod-open':ui.pdv='';ui.modal={type:'katprod',id:d.id};renderModal();break;
+    case 'var-view':{ui.pdv=d.v;const i=catData().items.find(x=>x.id===d.id),v=i&&vList(i).find(y=>y.id===d.v),el=$('#pd-img');if(el&&i&&v)el.innerHTML=imgTag(vImg(i,v)||catImg(i),i.name+' '+v.name);document.querySelectorAll('#modalRoot .vrow').forEach(r=>{const b=r.querySelector('.vthumb');r.classList.toggle('on',!!b&&b.dataset.v===d.v);});break;}
+    case 'var-add':{const L=$('#vlist');if(!L)break;if(L.querySelectorAll('.vr').length>=40){toast('Maksimal 40 variasi per produk.');break;}const r={id:uid(),name:'',price:'',stock:true,itemId:''};L.insertAdjacentHTML('beforeend',varRow(r,null,null));const n=document.getElementById('vn-'+r.id);if(n)n.focus();break;}
+    case 'var-bulk':{const L=$('#vlist'),inp=$('#ci-vbulk');if(!L||!inp)break;const have={};L.querySelectorAll('.vr').forEach(el=>{have[(document.getElementById('vn-'+el.dataset.vid).value||'').trim().toLowerCase()]=1;});
+      const names=inp.value.split(/[,;\n]/).map(x=>x.trim()).filter(x=>x);let add=0,skip=0;
+      names.forEach(n=>{const k=n.toLowerCase();if(have[k]||L.querySelectorAll('.vr').length>=40){skip++;return;}have[k]=1;add++;L.insertAdjacentHTML('beforeend',varRow({id:uid()+add,name:n.slice(0,60),price:'',stock:true,itemId:''},null,null));});
+      inp.value='';toast(add?add+' variasi ditambahkan'+(skip?'. '+skip+' dilewati karena dobel.':''):(names.length?'Semua nama sudah ada.':'Ketik nama variasi dulu, pisahkan dengan koma.'));break;}
+    case 'var-rm':{const el=document.querySelector('#vlist .vr[data-vid="'+d.v+'"]');if(el)el.remove();if(ui.catForm.vph)delete ui.catForm.vph[d.v];break;}
+    case 'var-photo-clear':{ui.catForm.vph=ui.catForm.vph||{};ui.catForm.vph[d.v]='DEL';const el=document.getElementById('vi-'+d.v);if(el)el.innerHTML=ic('plus',18);break;}
+    case 'cat-flag-apply':{const sv=$('#cat-flagsel').value;if(!sv){toast('Pilih label dulu.');break;}const pr=sv.split(':'),k=pr[0],on=pr[1]==='1',L=catData().items.filter(i=>ui.catSel[i.id]);if(!L.length)break;L.forEach(i=>{i[k]=on;});catPush({a:'items-flag',ids:L.map(i=>i.id),key:k,value:on});const nm=(FLAGS.find(f=>f[0]===k)||[])[1];ui.catSel={};ui.flagSel='';saveDB();toast((on?'Label '+nm+' dipasang di ':'Label '+nm+' dilepas dari ')+L.length+' produk');catRefresh();break;}
     case 'cart-open':ui.modal={type:'catcart'};renderModal();break;
     case 'cart-rm':cartAct('cart-rm',d.id);break;
     case 'row-go':{const el=document.getElementById('row-'+d.r);if(el)el.scrollBy({left:(+d.d)*Math.max(200,el.clientWidth*0.8),behavior:'smooth'});break;}
@@ -1883,7 +2000,7 @@ document.addEventListener('click',e=>{
     case 'cat-move':{const to=$('#cat-moveto').value;if(!to){toast('Pilih kategori tujuan dulu.');break;}const tg=to==='__none'?'':to,L=catData().items.filter(i=>ui.catSel[i.id]);if(!L.length)break;L.forEach(i=>{i.folderId=tg;});catPush({a:'items-save',items:L});ui.catSel={};ui.moveTo='';saveDB();toast(L.length+' produk dipindahkan'+(tg?' ke '+catPath(tg):' ke Lainnya'));catRefresh();break;}
     case 'cat-add':ui.catForm={photo:null};ui.modal={type:'catitem'};renderModal();break;
     case 'cat-edit':ui.catForm={photo:null};ui.modal={type:'catitem',id:d.id};renderModal();break;
-    case 'cat-photo-clear':ui.catForm.photo='DEL';renderModal();break;
+    case 'cat-photo-clear':catFormKeep();ui.catForm.photo='DEL';renderModal();break;
     case 'cat-stock':{const it=catData().items.find(x=>x.id===d.id);if(!it)break;it.stock=!it.stock;catPush({a:'item-save',item:it,photo:null,photoDel:false});saveDB();toast(it.stock?'Ditandai tersedia':'Ditandai habis');catRefresh();break;}
     case 'cat-del':{const it=catData().items.find(x=>x.id===d.id);if(!it)break;askConfirm({title:'Hapus '+it.name+'?',body:'Produk dihapus dari katalog. Order yang sudah dibuat tidak terpengaruh.',ok:'Hapus',danger:true},()=>{const C=catData();C.items=C.items.filter(x=>x.id!==it.id);delete ui.catSel[it.id];catPush({a:'item-del',id:it.id});saveDB();ui.modal=null;toast('Produk dihapus');refresh();},{type:'catitem',id:it.id});break;}
     case 'cat-folders':ui.modal={type:'catfold'};renderModal();break;
@@ -1983,6 +2100,7 @@ function onField(e){
   if(t.id==='sh-deliv'){const v=t.value,sh=(id,on)=>{const el=document.getElementById(id);if(el)el.hidden=!on;};sh('dv-courier',v==='courier');sh('dv-other',v==='other');sh('dv-link',v!=='pickup');sh('dv-pickup',v==='pickup');const st=document.getElementById('sh-status');if(st)Array.from(st.options).forEach(o=>{o.textContent=shLabel(o.value,{deliv:v});});return;}
   if(t.id&&t.id.indexOf('im-')===0&&ui.imp&&ui.modal&&ui.modal.type==='catimport'){ui.imp[t.id.slice(3)]=t.type==='checkbox'?t.checked:t.value;if(t.id==='im-mode'){renderModal();const m=$('#im-mode');if(m)m.focus();return;}const pv=$('#im-prev');if(pv)pv.innerHTML=impPrevHtml();return;}
   if(t.id==='cat-moveto'){ui.moveTo=t.value;return;}
+  if(t.id==='cat-flagsel'){ui.flagSel=t.value;return;}
   if(d.bind==='tSort'){ui.tSort=t.value;ui.tPage=1;refreshList();const sf=$('#f-tsort');if(sf&&ui.page==='katalog')sf.focus({preventScroll:true});return;}
   if(d.bind==='tQ'){ui.tQ=t.value;ui.tPage=1;if(ui.page==='katalog'){const c=$('#catchips');if(c)c.innerHTML=catSide();}refreshList();return;}
   if(e.type==='change'&&t.id==='sf-import'){importData(t.files&&t.files[0]);t.value='';return;}
@@ -1990,7 +2108,8 @@ function onField(e){
   if(e.type==='change'&&d.pk!==undefined){const el=$('#pkw');if(el)el.innerHTML=pkWeights();return;}
   if(e.type==='change'&&(d.bind||d.draft||d.item))return;
   if(e.type==='input'&&'rvtext' in d){ui.rv.text=t.value;return;}
-  if(e.type==='change'&&t.id==='ci-photo'){const f=t.files&&t.files[0];t.value='';if(f)catResize(f,640).then(u=>{ui.catForm.photo=u;const m=ui.modal;/* simpan isian sementara */const keep={n:$('#ci-name').value,v:$('#ci-var').value,p:$('#ci-price').value,f:$('#ci-folder').value,s:$('#ci-stock').value,d:$('#ci-desc').value,l:$('#ci-link').value,a:$('#ci-active').checked};renderModal();$('#ci-name').value=keep.n;$('#ci-var').value=keep.v;$('#ci-price').value=keep.p;$('#ci-folder').value=keep.f;$('#ci-stock').value=keep.s;$('#ci-desc').value=keep.d;$('#ci-link').value=keep.l;$('#ci-active').checked=keep.a;}).catch(er=>toast(er.message));return;}
+  if(e.type==='change'&&t.id==='ci-photo'){const f=t.files&&t.files[0];t.value='';if(f)catResize(f,640).then(u=>{catFormKeep();ui.catForm.photo=u;renderModal();}).catch(er=>toast(er.message));return;}
+  if(e.type==='change'&&'vfile' in d){const f=t.files&&t.files[0],id=d.vfile;t.value='';if(f)catResize(f,480).then(u=>{ui.catForm.vph=ui.catForm.vph||{};ui.catForm.vph[id]=u;const el=document.getElementById('vi-'+id);if(el)el.innerHTML='<img src="'+esc(u)+'" alt="Foto variasi">';}).catch(er=>toast(er.message));return;}
   if(e.type==='change'&&'catsel' in d){ui.catSel[d.catsel]=t.checked;if(!t.checked)delete ui.catSel[d.catsel];const c=t.closest('.cat-card');if(c)c.classList.toggle('sel',t.checked);const b=$('#catbar');if(b)b.innerHTML=catBar();return;}
   if(e.type==='change'&&t.id==='pr-photo'){const f=t.files&&t.files[0];t.value='';if(f)avatarShrink(f).then(setMyPhoto).catch(er=>toast(er.message));return;}
   if(e.type==='change'&&'rvphoto' in d){addReviewPhotos(t.files);t.value='';return;}
@@ -2035,25 +2154,54 @@ const PUBT=/^\/testimoni\/?$/.test(location.pathname);
 const PUBK=/^\/katalog\/?$/.test(location.pathname);
 const PUB=!!PUBM||PUBT||PUBK;
 let CATQ=Promise.resolve();
-async function reloadCatalog(){try{const x=await apiJson('/api/katalog-admin');if(x.r.ok&&x.j.catalog){db.catalog=x.j.catalog;if(x.j.requests)db.catReq=x.j.requests;if(ui.page==='catalog')renderView();}}catch(e){}}
+const CATERR={
+load:'Katalog belum bisa dimuat dari server, jadi daftar di bawah kosong dan produk baru tidak akan tersimpan. Buka Supabase > SQL Editor, jalankan file 13-katalog-lengkap.sql, lalu muat ulang halaman ini. Produk yang sudah kamu unggah sebelumnya biasanya masih tersimpan di database dan akan muncul lagi.',
+save:'Perubahan katalog terakhir gagal disimpan ke server dan dibatalkan. Buka Supabase > SQL Editor, jalankan file 13-katalog-lengkap.sql (atau 00-cek-status.sql untuk melihat SQL mana yang belum), lalu coba lagi.',
+sql12:'SQL 12 belum dijalankan di Supabase, jadi kategori bertingkat belum aktif dan kategori baru belum bisa disimpan. Jalankan file 13-katalog-lengkap.sql di Supabase > SQL Editor. Produk yang sudah ada tetap tampil.',
+sql13:'SQL 13 belum dijalankan di Supabase. Produk dan kategori dasar tetap tampil, tetapi variasi produk, foto variasi, dan label Trend, Promo, Recommended belum bisa disimpan. Jalankan file 13-katalog-lengkap.sql di Supabase > SQL Editor, lalu muat ulang halaman ini.'};
+const catWarn=w=>w==='sql13'?CATERR.sql13:w==='sql12'?CATERR.sql12:'';
+async function reloadCatalog(){try{const x=await apiJson('/api/katalog-admin');if(x.r.ok&&x.j.catalog){db.catalog=x.j.catalog;if(x.j.requests)db.catReq=x.j.requests;if(x.j.warn)ui.catErr=catWarn(x.j.warn);if(ui.page==='catalog')renderView();}}catch(e){}}
+function catFail(x){ui.catErr=(x&&x.r.status===409&&x.j.error)?x.j.error:CATERR.save;}
+function catOk(){if(ui.catErr===CATERR.save)ui.catErr='';}
+const catPost=b=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
 function catPush(a){
   if(PUB)return;
   if(a.a==='items-save'){
     const mp=x=>({id:x.id,folderId:x.folderId||'',name:x.name,variant:x.variant||'',desc:x.desc||'',price:x.price,stock:!!x.stock,active:!!x.active,link:x.link||''});
     for(let k=0;k<a.items.length;k+=100){const chunk=a.items.slice(k,k+100).map(mp);
-      CATQ=CATQ.then(()=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'items-save',items:chunk})})).then(x=>{
-        if(!x.r.ok){toast('Produk belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+      CATQ=CATQ.then(()=>catPost({a:'items-save',items:chunk})).then(x=>{
+        if(!x.r.ok){catFail(x);toast('Produk belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+        catOk();
       }).catch(()=>{toast('Koneksi bermasalah. Produk belum tersimpan.');});}
     return;
   }
+  if(a.a==='items-flag'){
+    CATQ=CATQ.then(()=>catPost({a:'items-flag',ids:a.ids,key:a.key,value:!!a.value})).then(x=>{
+      if(!x.r.ok){catFail(x);toast('Label belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+      catOk();
+    }).catch(()=>{toast('Koneksi bermasalah. Label belum tersimpan.');});
+    return;
+  }
   const it=a.item,body={a:a.a};
-  if(a.a==='item-save'){body.item={id:it.id,folderId:it.folderId||'',name:it.name,variant:it.variant||'',desc:it.desc||'',price:it.price,stock:!!it.stock,active:!!it.active,link:it.link||''};if(a.photo)body.photo=a.photo;if(a.photoDel)body.photoDel=true;}
+  if(a.a==='item-save'){body.item={id:it.id,folderId:it.folderId||'',name:it.name,variant:it.variant||'',desc:it.desc||'',price:it.price,stock:!!it.stock,active:!!it.active,link:it.link||'',promo:!!it.promo,trend:!!it.trend,rec:!!it.rec,vlabel:it.vlabel||'',vars:(it.vars||[]).map(v=>({id:v.id,name:v.name,price:v.price==null?null:v.price,stock:!!v.stock}))};if(a.photo)body.photo=a.photo;if(a.photoDel)body.photoDel=true;}
   else if(a.a==='folder-save'){body.folder=a.folder;body.pos=a.pos;}
   else if(a.a==='req-status'){body.id=a.id;body.status=a.status;body.orderId=a.orderId||'';}
   else body.id=a.id;
-  CATQ=CATQ.then(()=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).then(x=>{
-    if(!x.r.ok){toast('Katalog belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+  CATQ=CATQ.then(()=>catPost(body)).then(async x=>{
+    if(!x.r.ok){catFail(x);toast('Katalog belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+    catOk();
     if(a.a==='item-save'&&a.photo&&it){it.photo='';it.pv=x.j.pv||Date.now();if(ui.page==='catalog')refreshList();}
+    if(a.a==='item-save'&&it){
+      /* foto variasi dikirim satu per satu setelah produknya tersimpan */
+      const jobs=Object.keys(a.vphotos||{}).map(id=>({id,photo:a.vphotos[id]})).concat((a.vphotoDel||[]).map(id=>({id,del:true})));
+      for(const j of jobs){
+        const v=(it.vars||[]).find(y=>y.id===j.id);if(!v)continue;
+        const r=await catPost(j.del?{a:'var-photo',itemId:it.id,varId:j.id,del:true}:{a:'var-photo',itemId:it.id,varId:j.id,photo:j.photo});
+        if(!r.r.ok){catFail(r);toast('Foto variasi "'+v.name+'" belum tersimpan: '+(r.j.error||'coba lagi'));continue;}
+        v.photo='';v.pv=r.j.pv||0;
+      }
+      if(jobs.length&&ui.page==='catalog')refreshList();
+    }
   }).catch(()=>{toast('Koneksi bermasalah. Katalog belum tersimpan.');});
 }
 const genToken=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('');};
@@ -2072,7 +2220,7 @@ async function loadState(){
   if(!x.r.ok){const e=new Error(x.j.error||'Gagal memuat data');e.status=x.r.status;throw e;}
   const d=norm(BM.fromRows(x.j.rows));
   d.catalog={folders:[],items:[]};d.catReq=[];
-  try{const c=await apiJson('/api/katalog-admin');if(c.r.ok&&c.j.catalog){d.catalog=c.j.catalog;d.catReq=c.j.requests||[];}}catch(e){}
+  try{const c=await apiJson('/api/katalog-admin');if(c.r.ok&&c.j.catalog){d.catalog=c.j.catalog;d.catReq=c.j.requests||[];ui.catErr=catWarn(c.j.warn);}else if(c.r.status!==403){ui.catErr=CATERR.load;}}catch(e){ui.catErr=CATERR.load;}
   try{d.seen=localStorage.getItem('bp-seen')||'';}catch(e){d.seen='';}
   return d;
 }

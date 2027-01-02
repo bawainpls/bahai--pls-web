@@ -97,25 +97,54 @@ const PUBT=/^\\/testimoni\\/?$/.test(location.pathname);
 const PUBK=/^\\/katalog\\/?$/.test(location.pathname);
 const PUB=!!PUBM||PUBT||PUBK;
 let CATQ=Promise.resolve();
-async function reloadCatalog(){try{const x=await apiJson('/api/katalog-admin');if(x.r.ok&&x.j.catalog){db.catalog=x.j.catalog;if(x.j.requests)db.catReq=x.j.requests;if(ui.page==='catalog')renderView();}}catch(e){}}
+const CATERR={
+load:'Katalog belum bisa dimuat dari server, jadi daftar di bawah kosong dan produk baru tidak akan tersimpan. Buka Supabase > SQL Editor, jalankan file 13-katalog-lengkap.sql, lalu muat ulang halaman ini. Produk yang sudah kamu unggah sebelumnya biasanya masih tersimpan di database dan akan muncul lagi.',
+save:'Perubahan katalog terakhir gagal disimpan ke server dan dibatalkan. Buka Supabase > SQL Editor, jalankan file 13-katalog-lengkap.sql (atau 00-cek-status.sql untuk melihat SQL mana yang belum), lalu coba lagi.',
+sql12:'SQL 12 belum dijalankan di Supabase, jadi kategori bertingkat belum aktif dan kategori baru belum bisa disimpan. Jalankan file 13-katalog-lengkap.sql di Supabase > SQL Editor. Produk yang sudah ada tetap tampil.',
+sql13:'SQL 13 belum dijalankan di Supabase. Produk dan kategori dasar tetap tampil, tetapi variasi produk, foto variasi, dan label Trend, Promo, Recommended belum bisa disimpan. Jalankan file 13-katalog-lengkap.sql di Supabase > SQL Editor, lalu muat ulang halaman ini.'};
+const catWarn=w=>w==='sql13'?CATERR.sql13:w==='sql12'?CATERR.sql12:'';
+async function reloadCatalog(){try{const x=await apiJson('/api/katalog-admin');if(x.r.ok&&x.j.catalog){db.catalog=x.j.catalog;if(x.j.requests)db.catReq=x.j.requests;if(x.j.warn)ui.catErr=catWarn(x.j.warn);if(ui.page==='catalog')renderView();}}catch(e){}}
+function catFail(x){ui.catErr=(x&&x.r.status===409&&x.j.error)?x.j.error:CATERR.save;}
+function catOk(){if(ui.catErr===CATERR.save)ui.catErr='';}
+const catPost=b=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
 function catPush(a){
   if(PUB)return;
   if(a.a==='items-save'){
     const mp=x=>({id:x.id,folderId:x.folderId||'',name:x.name,variant:x.variant||'',desc:x.desc||'',price:x.price,stock:!!x.stock,active:!!x.active,link:x.link||''});
     for(let k=0;k<a.items.length;k+=100){const chunk=a.items.slice(k,k+100).map(mp);
-      CATQ=CATQ.then(()=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'items-save',items:chunk})})).then(x=>{
-        if(!x.r.ok){toast('Produk belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+      CATQ=CATQ.then(()=>catPost({a:'items-save',items:chunk})).then(x=>{
+        if(!x.r.ok){catFail(x);toast('Produk belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+        catOk();
       }).catch(()=>{toast('Koneksi bermasalah. Produk belum tersimpan.');});}
     return;
   }
+  if(a.a==='items-flag'){
+    CATQ=CATQ.then(()=>catPost({a:'items-flag',ids:a.ids,key:a.key,value:!!a.value})).then(x=>{
+      if(!x.r.ok){catFail(x);toast('Label belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+      catOk();
+    }).catch(()=>{toast('Koneksi bermasalah. Label belum tersimpan.');});
+    return;
+  }
   const it=a.item,body={a:a.a};
-  if(a.a==='item-save'){body.item={id:it.id,folderId:it.folderId||'',name:it.name,variant:it.variant||'',desc:it.desc||'',price:it.price,stock:!!it.stock,active:!!it.active,link:it.link||''};if(a.photo)body.photo=a.photo;if(a.photoDel)body.photoDel=true;}
+  if(a.a==='item-save'){body.item={id:it.id,folderId:it.folderId||'',name:it.name,variant:it.variant||'',desc:it.desc||'',price:it.price,stock:!!it.stock,active:!!it.active,link:it.link||'',promo:!!it.promo,trend:!!it.trend,rec:!!it.rec,vlabel:it.vlabel||'',vars:(it.vars||[]).map(v=>({id:v.id,name:v.name,price:v.price==null?null:v.price,stock:!!v.stock}))};if(a.photo)body.photo=a.photo;if(a.photoDel)body.photoDel=true;}
   else if(a.a==='folder-save'){body.folder=a.folder;body.pos=a.pos;}
   else if(a.a==='req-status'){body.id=a.id;body.status=a.status;body.orderId=a.orderId||'';}
   else body.id=a.id;
-  CATQ=CATQ.then(()=>apiJson('/api/katalog-admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).then(x=>{
-    if(!x.r.ok){toast('Katalog belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+  CATQ=CATQ.then(()=>catPost(body)).then(async x=>{
+    if(!x.r.ok){catFail(x);toast('Katalog belum tersimpan: '+(x.j.error||'coba lagi'));return reloadCatalog();}
+    catOk();
     if(a.a==='item-save'&&a.photo&&it){it.photo='';it.pv=x.j.pv||Date.now();if(ui.page==='catalog')refreshList();}
+    if(a.a==='item-save'&&it){
+      /* foto variasi dikirim satu per satu setelah produknya tersimpan */
+      const jobs=Object.keys(a.vphotos||{}).map(id=>({id,photo:a.vphotos[id]})).concat((a.vphotoDel||[]).map(id=>({id,del:true})));
+      for(const j of jobs){
+        const v=(it.vars||[]).find(y=>y.id===j.id);if(!v)continue;
+        const r=await catPost(j.del?{a:'var-photo',itemId:it.id,varId:j.id,del:true}:{a:'var-photo',itemId:it.id,varId:j.id,photo:j.photo});
+        if(!r.r.ok){catFail(r);toast('Foto variasi "'+v.name+'" belum tersimpan: '+(r.j.error||'coba lagi'));continue;}
+        v.photo='';v.pv=r.j.pv||0;
+      }
+      if(jobs.length&&ui.page==='catalog')refreshList();
+    }
   }).catch(()=>{toast('Koneksi bermasalah. Katalog belum tersimpan.');});
 }
 const genToken=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('');};
@@ -134,7 +163,7 @@ async function loadState(){
   if(!x.r.ok){const e=new Error(x.j.error||'Gagal memuat data');e.status=x.r.status;throw e;}
   const d=norm(BM.fromRows(x.j.rows));
   d.catalog={folders:[],items:[]};d.catReq=[];
-  try{const c=await apiJson('/api/katalog-admin');if(c.r.ok&&c.j.catalog){d.catalog=c.j.catalog;d.catReq=c.j.requests||[];}}catch(e){}
+  try{const c=await apiJson('/api/katalog-admin');if(c.r.ok&&c.j.catalog){d.catalog=c.j.catalog;d.catReq=c.j.requests||[];ui.catErr=catWarn(c.j.warn);}else if(c.r.status!==403){ui.catErr=CATERR.load;}}catch(e){ui.catErr=CATERR.load;}
   try{d.seen=localStorage.getItem('bp-seen')||'';}catch(e){d.seen='';}
   return d;
 }

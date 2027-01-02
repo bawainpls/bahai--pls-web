@@ -9,7 +9,19 @@ export async function GET(req, { params }) {
   const { id } = await params;
   if (!ID_RE.test(id)) return new NextResponse('Not found', { status: 404 });
   if (!hit('katf:' + ipOf(req), 600, 60 * 1000)) return new NextResponse('Terlalu banyak permintaan', { status: 429 });
-  const { data } = await adminClient().from('catalog_items').select('photo,active').eq('id', id).maybeSingle();
+  const a = adminClient();
+  const vid = new URL(req.url).searchParams.get('var') || '';
+  let data;
+  if (vid) {
+    /* foto variasi */
+    if (!ID_RE.test(vid)) return new NextResponse('Not found', { status: 404 });
+    const v = await a.from('catalog_variants').select('photo,item_id').eq('id', vid).eq('item_id', id).maybeSingle();
+    const it = await a.from('catalog_items').select('active').eq('id', id).maybeSingle();
+    if (!v.data || !it.data || !v.data.photo) return new NextResponse('Not found', { status: 404 });
+    data = { photo: v.data.photo, active: it.data.active };
+  } else {
+    data = (await a.from('catalog_items').select('photo,active').eq('id', id).maybeSingle()).data;
+  }
   if (!data || !data.photo) return new NextResponse('Not found', { status: 404 });
   if (!data.active) { const { user } = await currentUser(); if (!user) return new NextResponse('Not found', { status: 404 }); }
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(data.photo);
